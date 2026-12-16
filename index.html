@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thiệp 22/12</title>
-  <!-- Nạp p5.js và p5.sound bản chuẩn để hỗ trợ loadSound() -->
+  <!-- Nạp đầy đủ thư viện p5.js và p5.sound -->
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <style>
@@ -24,26 +24,25 @@
 
   <script>
     new p5((p) => {
-      // 1. Khai báo đầy đủ các biến bị thiếu
       let song, bling, popSound, myFont;
       let snow = [], lights = [], gifts = [], confetti = [];
       let timer = 0, scene = 0, angle = 0;
       let selectedGift = null, musicPlayed = false;
 
-      // Dữ liệu 5 hộp quà (bạn có thể sửa lại lời chúc ở đây)
+      // Dữ liệu 5 hộp quà kèm màu RGB đầy đủ (bạn có thể sửa lời chúc trong ngoặc kép)
       let giftData = [
-        { col:, ribbon:, msg: "Chúc you có nhiều money nuôi 'ai đó' 🎂" },
-        { col:, ribbon:, msg: "Chúc you có tất cả trừ những thứ không cần! 🌟" },
-        { col:, ribbon:, msg: "Chúc you làm được những điều you muốn ✨" },
-        { col:, ribbon:, msg: "Chúc you có nhiều niềm vuiii! sinh nhật vui vẻ ^-^ 🎁" },
-        { col:, ribbon:, msg: "Happy Birthday! Chúc you sớm có NewYork ❤️" }
+        { col:,   ribbon:,   msg: "Chúc mừng sinh nhật 22/12! Luôn vui vẻ và rạng rỡ nhé! 🎂" },
+        { col:,  ribbon:, msg: "Tuổi mới thật nhiều sức khỏe, may mắn và thành công! 🌟" },
+        { col:,  ribbon:,   msg: "Chúc mọi điều ước của bạn trong tuổi mới đều thành hiện thực! ✨" },
+        { col:,  ribbon:,   msg: "Luôn bình an, hạnh phúc và gặp nhiều niềm vui bất ngờ! 🎁" },
+        { col:,   ribbon:, msg: "Happy Birthday! Chúc bạn có một ngày 22/12 thật trọn vẹn! ❤️" }
       ];
 
       p.preload = () => {
-        // Nạp font chữ hỗ trợ tiếng Việt cho chế độ WEBGL 3D
+        // Nạp font Roboto hỗ trợ đầy đủ tiếng Việt trong chế độ 3D WEBGL
         myFont = p.loadFont('https://jsdelivr.net');
         
-        // Nạp âm thanh (có xử lý dự phòng nếu link lỗi)
+        // Nạp âm thanh
         p.soundFormats('mp3');
         song = p.loadSound('https://cdn.pixabay.com/download/audio/2022/03/10/audio_d1716fcefd.mp3', () => {}, () => console.log("Lỗi tải nhạc nền"));
         bling = p.loadSound('https://cdn.pixabay.com/download/audio/2024/09/01/audio_8c9c9c1b5a.mp3', () => {}, () => console.log("Lỗi tải bling"));
@@ -207,7 +206,7 @@
 
       p.mousePressed = () => {
         if (!musicPlayed) {
-          p.userStartAudio(); // Kích hoạt âm thanh trên trình duyệt di động/Chrome
+          p.userStartAudio();
           if (song && song.isLoaded()) song.loop();
           musicPlayed = true;
           document.getElementById('hint').style.display = 'none';
@@ -215,7 +214,6 @@
 
         if (scene === 1 && !selectedGift) {
           for (let g of gifts) {
-            // Tính tọa độ xoay của hộp quà để bấm chính xác hơn
             let rx = g.x * p.cos(angle) + g.z * p.sin(angle);
             let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, rx, g.y);
             if (d < g.size * 0.8) {
@@ -232,4 +230,5 @@
   </script>
 </body>
 </html>
+
 
