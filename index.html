@@ -4,12 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thiệp 22/12</title>
-  <!-- Nạp đầy đủ thư viện p5.js và p5.sound -->
-  <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <style>
     body { margin: 0; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; }
-    #hint { position: absolute; bottom: 20px; width: 100%; text-align: center; color: #fff; font-size: 16px; pointer-events: none; z-index: 10; }
     #wish {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       color: #FFD700; font-size: 24px; text-align: center; display: none;
@@ -19,34 +16,27 @@
   </style>
 </head>
 <body>
-  <div id="hint">Chạm vào màn hình để phát nhạc 🔊</div>
   <div id="wish"></div>
 
   <script>
     new p5((p) => {
-      let song, bling, popSound, myFont;
+      let myFont;
       let snow = [], lights = [], gifts = [], confetti = [];
       let timer = 0, scene = 0, angle = 0;
-      let selectedGift = null, musicPlayed = false;
+      let selectedGift = null;
 
-      // Dữ liệu 5 hộp quà kèm màu RGB đầy đủ (bạn có thể sửa lời chúc trong ngoặc kép)
+      // Dữ liệu 5 hộp quà (bạn có thể sửa lại lời chúc ở đây)
       let giftData = [
         { col:,   ribbon:,   msg: "Chúc mừng sinh nhật 22/12! Luôn vui vẻ và rạng rỡ nhé! 🎂" },
         { col:,  ribbon:, msg: "Tuổi mới thật nhiều sức khỏe, may mắn và thành công! 🌟" },
         { col:,  ribbon:,   msg: "Chúc mọi điều ước của bạn trong tuổi mới đều thành hiện thực! ✨" },
-        { col:,  ribbon:,   msg: "Luôn bình an, hạnh phúc và gặp nhiều niềm vui bất ngờ! 🎁" },
-        { col:,   ribbon:, msg: "Happy Birthday! Chúc bạn có một ngày 22/12 thật trọn vẹn! ❤️" }
+        { col:,  ribbon:, msg: "Luôn bình an, hạnh phúc và gặp nhiều niềm vui bất ngờ! 🎁" },
+        { col:,  ribbon:,   msg: "Happy Birthday! Chúc bạn có một ngày 22/12 thật trọn vẹn! ❤️" }
       ];
 
       p.preload = () => {
         // Nạp font Roboto hỗ trợ đầy đủ tiếng Việt trong chế độ 3D WEBGL
         myFont = p.loadFont('https://jsdelivr.net');
-        
-        // Nạp âm thanh
-        p.soundFormats('mp3');
-        song = p.loadSound('https://cdn.pixabay.com/download/audio/2022/03/10/audio_d1716fcefd.mp3', () => {}, () => console.log("Lỗi tải nhạc nền"));
-        bling = p.loadSound('https://cdn.pixabay.com/download/audio/2024/09/01/audio_8c9c9c1b5a.mp3', () => {}, () => console.log("Lỗi tải bling"));
-        popSound = p.loadSound('https://cdn.pixabay.com/download/audio/2022/03/24/audio_5c4a4c1a1a.mp3', () => {}, () => console.log("Lỗi tải pop"));
       };
 
       p.setup = () => {
@@ -104,7 +94,6 @@
           
           if (timer > 300) {
             scene = 1;
-            if (bling && bling.isLoaded()) bling.play();
             timer = 0;
           }
         } else { // SCENE 2: CÂY THÔNG + 5 HỘP QUÀ
@@ -170,7 +159,6 @@
             g.size = p.lerp(g.size, 130, 0.12);
             if (g.flyTimer > 25 && !g.opened) {
               g.opened = true;
-              if (popSound && popSound.isLoaded()) popSound.play();
               document.getElementById('wish').innerHTML = g.data.msg;
               document.getElementById('wish').style.display = 'block';
               for (let i = 0; i < 200; i++) {
@@ -205,13 +193,6 @@
       }
 
       p.mousePressed = () => {
-        if (!musicPlayed) {
-          p.userStartAudio();
-          if (song && song.isLoaded()) song.loop();
-          musicPlayed = true;
-          document.getElementById('hint').style.display = 'none';
-        }
-
         if (scene === 1 && !selectedGift) {
           for (let g of gifts) {
             let rx = g.x * p.cos(angle) + g.z * p.sin(angle);
@@ -230,5 +211,6 @@
   </script>
 </body>
 </html>
+
 
 
