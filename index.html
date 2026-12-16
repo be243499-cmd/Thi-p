@@ -1,216 +1,123 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thiệp 22/12</title>
-  <script src="https://cloudflare.com"></script>
-  <style>
-    body { margin: 0; background: #000; overflow: hidden; font-family: 'Arial', sans-serif; }
-    #wish {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      color: #FFD700; font-size: 24px; text-align: center; display: none;
-      font-weight: bold; text-shadow: 0 0 15px #ff0; background: rgba(0, 0, 0, 0.85);
-      padding: 25px 30px; border-radius: 20px; border: 2px solid gold; z-index: 20; max-width: 80%;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiệp 22/12</title>
+<script type="importmap">
+{ "imports": { "p5": "https://cdn.jsdelivr.net/npm/p5@1.9.0/+esm" } }
+</script>
+<style>
+  body { margin: 0; background: #050a1e; overflow: hidden; font-family: 'Arial', sans-serif; }
+  #wish { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #FFD700; font-size: 24px; text-align: center; display: none; font-weight: bold; text-shadow: 0 0 15px #ff0; background: rgba(0, 0, 0, 0.85); padding: 25px 30px; border-radius: 20px; border: 2px solid gold; z-index: 20; max-width: 80%; }
+</style>
 </head>
 <body>
-  <div id="wish"></div>
+<div id="wish"></div>
+<script type="module">
+import p5 from 'p5';
+new p5((p) => {
+  let snow = [], lights = [], gifts = [], confetti = [];
+  let timer = 0, scene = 0, angle = 0;
+  let selectedGift = null;
+  
+  let giftData = [
+    { col:[255,215,0], ribbon:[255,0,0], msg: "Chúc mừng sinh nhật 22/12! Luôn vui vẻ và rạng rỡ nhé! 🎂" },
+    { col:[255,192,203], ribbon:[255,0,0], msg: "Tuổi mới thật nhiều sức khỏe, may mắn và thành công! 🌟" },
+    { col:[0,191,255], ribbon:[255,215,0], msg: "Chúc mọi điều ước của bạn trong tuổi mới đều thành hiện thực! ✨" },
+    { col:[255,0,0], ribbon:[255,215,0], msg: "Luôn bình an, hạnh phúc và gặp nhiều niềm vui bất ngờ! 🎁" },
+    { col:[138,43,226], ribbon:[255,215,0], msg: "Happy Birthday! Chúc bạn có một ngày 22/12 thật trọn vẹn! ❤️" }
+  ];
 
-  <script>
-    new p5((p) => {
-      let myFont;
-      let snow = [], lights = [], gifts = [], confetti = [];
-      let timer = 0, scene = 0, angle = 0;
-      let selectedGift = null;
+  p.setup = () => {
+    p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
+    for (let i = 0; i < 150; i++) snow.push({ x: p.random(-800, 800), y: p.random(-800, 800), z: p.random(-800, 800), s: p.random(2, 5) });
+    for (let i = 0; i < 50; i++) lights.push({ x: p.random(-200, 200), y: p.random(-250, 50), z: p.random(-50, 50), c: p.random(255) });
+    let positions = [-220, -110, 0, 110, 220];
+    for (let i = 0; i < 5; i++) {
+      gifts.push({ x: positions[i], y: 160, z: 0, size: p.random(45, 65), data: giftData[i], opened: false, flying: false, flyTimer: 0 });
+    }
+  };
 
-      // Dữ liệu 5 hộp quà (bạn có thể sửa lại lời chúc ở đây)
-      let giftData = [
-        { col:,   ribbon:,   msg: "Chúc mừng sinh nhật 22/12! Luôn vui vẻ và rạng rỡ nhé! 🎂" },
-        { col:,  ribbon:, msg: "Tuổi mới thật nhiều sức khỏe, may mắn và thành công! 🌟" },
-        { col:,  ribbon:,   msg: "Chúc mọi điều ước của bạn trong tuổi mới đều thành hiện thực! ✨" },
-        { col:,  ribbon:, msg: "Luôn bình an, hạnh phúc và gặp nhiều niềm vui bất ngờ! 🎁" },
-        { col:,  ribbon:,   msg: "Happy Birthday! Chúc bạn có một ngày 22/12 thật trọn vẹn! ❤️" }
-      ];
+  p.draw = () => {
+    p.background(5, 10, 30); p.orbitControl(); timer++;
+    for (let i = 0; i < 80; i++) { p.push(); p.translate(p.random(-800, 800), p.random(-800, 800), p.random(-800, 800)); p.fill(255, 255, 255, p.random(100, 255)); p.noStroke(); p.sphere(1.2); p.pop(); }
+    for (let s of snow) { p.push(); p.translate(s.x, s.y, s.z); p.fill(255); p.noStroke(); p.sphere(s.s); s.y += 2.5; if (s.y > 500) s.y = -500; p.pop(); }
 
-      p.preload = () => {
-        // Nạp font Roboto hỗ trợ đầy đủ tiếng Việt trong chế độ 3D WEBGL
-        myFont = p.loadFont('https://jsdelivr.net');
-      };
-
-      p.setup = () => {
-        p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
-        if (myFont) p.textFont(myFont);
-
-        for (let i = 0; i < 150; i++) snow.push({ x: p.random(-800, 800), y: p.random(-800, 800), z: p.random(-800, 800), s: p.random(2, 5) });
-        for (let i = 0; i < 50; i++) lights.push({ x: p.random(-200, 200), y: p.random(-250, 50), z: p.random(-50, 50), c: p.random(255) });
-
-        let positions = [-220, -110, 0, 110, 220];
-        for (let i = 0; i < 5; i++) {
-          gifts.push({
-            x: positions[i], y: 160, z: 0,
-            size: p.random(45, 65),
-            data: giftData[i],
-            opened: false,
-            flying: false,
-            flyTimer: 0
-          });
-        }
-      };
-
-      p.draw = () => {
-        p.background(5, 10, 30);
-        p.orbitControl();
-        timer++;
-
-        // Lấp lánh
-        for (let i = 0; i < 80; i++) {
-          p.push();
-          p.translate(p.random(-800, 800), p.random(-800, 800), p.random(-800, 800));
-          p.fill(255, 255, 255, p.random(100, 255));
-          p.noStroke();
-          p.sphere(1.2);
-          p.pop();
-        }
-
-        // Tuyết rơi
-        for (let s of snow) {
-          p.push();
-          p.translate(s.x, s.y, s.z);
-          p.fill(255);
-          p.noStroke();
-          p.sphere(s.s);
-          s.y += 2.5;
-          if (s.y > 500) s.y = -500;
-          p.pop();
-        }
-
-        if (scene === 0) { // SCENE 1: BÁNH TRẮNG XANH
-          drawCake();
-          p.push(); p.translate(0, -240, 0); p.fill(255, 50, 150); p.textSize(36); p.textAlign(p.CENTER); p.text("HAPPY BIRTHDAY TO YOU ❤️", 0, 0); p.pop();
-          p.push(); p.translate(-220, 0, 0); p.fill(255, 215, 0); p.textSize(100); p.textAlign(p.CENTER); p.text("22", 0, 0); p.pop();
-          p.push(); p.translate(220, 0, 0); p.fill(255, 215, 0); p.textSize(100); p.textAlign(p.CENTER); p.text("12", 0, 0); p.pop();
-          
-          if (timer > 300) {
-            scene = 1;
-            timer = 0;
-          }
-        } else { // SCENE 2: CÂY THÔNG + 5 HỘP QUÀ
-          p.push();
-          p.rotateY(angle);
-          angle += 0.008;
-          drawTree();
-          drawGifts();
-          drawConfetti();
-          p.pop();
-
-          // Chữ 7 màu giữ thẳng hướng người xem
-          if (timer > 60 && !selectedGift) {
-            p.push();
-            p.translate(0, -320, 0);
-            p.textSize(24);
-            p.textAlign(p.CENTER);
-            let rainbow = [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 150, 255], [130, 80, 255], [238, 130, 238]];
-            let txt = "HÃY NHẤN VÀO MỘT HỘP QUÀ TÙY Ý";
-            for (let i = 0; i < txt.length; i++) {
-              p.fill(rainbow[i % 7]);
-              p.text(txt[i], (i - txt.length / 2) * 15, 0);
-            }
-            p.pop();
-          }
-        }
-      };
-
-      function drawCake() {
-        p.push();
-        p.fill(240, 248, 255); p.noStroke(); p.cylinder(100, 80);
-        p.translate(0, -50, 0); p.fill(135, 206, 235); p.torus(110, 12);
-        p.translate(0, 20, 0); p.rotateX(p.PI / 2); p.fill(135, 206, 235); p.torus(105, 6);
+    if (scene === 0) {
+      drawCake();
+      p.push(); p.translate(0, -240, 0); p.fill(255, 50, 150); p.textSize(36); p.textAlign(p.CENTER); p.text("HAPPY BIRTHDAY TO YOU", 0, 0); p.pop();
+      p.push(); p.translate(-220, 0, 0); p.fill(255, 215, 0); p.textSize(100); p.textAlign(p.CENTER); p.text("22", 0, 0); p.pop();
+      p.push(); p.translate(220, 0, 0); p.fill(255, 215, 0); p.textSize(100); p.textAlign(p.CENTER); p.text("12", 0, 0); p.pop();
+      if (timer > 300) { scene = 1; timer = 0; }
+    } else {
+      p.push(); p.rotateY(angle); angle += 0.008; drawTree(); drawGifts(); drawConfetti(); p.pop();
+      if (timer > 60 && !selectedGift) {
+        p.push(); p.translate(0, -320, 0); p.textSize(24); p.textAlign(p.CENTER);
+        let rainbow = [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 150, 255], [130, 80, 255], [238, 130, 238]];
+        let txt = "HAY NHAN VAO MOT HOP QUA TUY Y";
+        for (let i = 0; i < txt.length; i++) { p.fill(rainbow[i % 7]); p.text(txt[i], (i - txt.length / 2) * 15, 0); }
         p.pop();
       }
+    }
+  };
 
-      function drawTree() {
-        p.push();
-        for (let l of lights) {
-          p.push();
-          p.translate(l.x, l.y, l.z);
-          let bright = 150 + p.sin(timer * 0.3 + l.c) * 105;
-          p.fill(255, bright, 0); p.noStroke(); p.sphere(6);
-          p.pop();
-        }
-        p.fill(139, 69, 19); p.noStroke(); p.cylinder(20, 100);
-        p.translate(0, -80, 0); p.fill(34, 139, 34);
-        for (let i = 0; i < 5; i++) {
-          p.cone(110 - i * 18, 160 - i * 22);
-          p.translate(0, -75 + i * 10, 0);
-        }
-        p.push(); p.fill(255, 215, 0); p.sphere(25); p.pop();
-        p.pop();
-      }
-
-      function drawGifts() {
-        for (let g of gifts) {
-          p.push();
-          if (g.flying) {
-            g.flyTimer++;
-            g.x = p.lerp(g.x, 0, 0.12);
-            g.y = p.lerp(g.y, -60, 0.12);
-            g.size = p.lerp(g.size, 130, 0.12);
-            if (g.flyTimer > 25 && !g.opened) {
-              g.opened = true;
-              document.getElementById('wish').innerHTML = g.data.msg;
-              document.getElementById('wish').style.display = 'block';
-              for (let i = 0; i < 200; i++) {
-                confetti.push({
-                  x: 0, y: -60, z: 0,
-                  vx: p.random(-10, 10), vy: p.random(-6, 0), vz: p.random(-10, 10),
-                  col: p.color(p.random(255), p.random(255), p.random(255))
-                });
-              }
-            }
-          }
-          p.translate(g.x, g.y, g.z);
-          if (!g.opened) {
-            p.fill(g.data.col); p.stroke(0); p.strokeWeight(2); p.box(g.size);
-            p.push(); p.translate(0, -g.size / 2 - 6, 0); p.fill(g.data.ribbon); p.box(g.size + 12, 12, g.size + 12); p.pop();
-          } else {
-            p.fill(g.data.col[0] * 0.6, g.data.col[1] * 0.6, g.data.col[2] * 0.6); p.box(g.size, g.size / 2, g.size);
-            p.push(); p.translate(0, -g.size, 0); p.rotateX(-p.PI / 2); p.fill(g.data.col); p.box(g.size + 10, g.size + 10, 10); p.pop();
-          }
-          p.pop();
+  function drawCake() {
+    p.push(); p.fill(240, 248, 255); p.noStroke(); p.cylinder(100, 80);
+    p.translate(0, -50, 0); p.fill(135, 206, 235); p.torus(110, 12);
+    p.translate(0, 20, 0); p.rotateX(p.PI / 2); p.fill(135, 206, 235); p.torus(105, 6); p.pop();
+  }
+  function drawTree() {
+    for (let l of lights) { p.push(); p.translate(l.x, l.y, l.z); let bright = 150 + p.sin(timer * 0.3 + l.c) * 105; p.fill(255, bright, 0); p.noStroke(); p.sphere(6); p.pop(); }
+    p.fill(139, 69, 19); p.noStroke(); p.cylinder(20, 100);
+    p.translate(0, -80, 0); p.fill(34, 139, 34);
+    for (let i = 0; i < 5; i++) { p.cone(110 - i * 18, 160 - i * 22); p.translate(0, -75 + i * 10, 0); }
+    p.push(); p.fill(255, 215, 0); p.sphere(25); p.pop();
+  }
+  function drawGifts() {
+    for (let g of gifts) {
+      p.push();
+      if (g.flying) {
+        g.flyTimer++; g.x = p.lerp(g.x, 0, 0.12); g.y = p.lerp(g.y, -60, 0.12); g.size = p.lerp(g.size, 130, 0.12);
+        if (g.flyTimer > 25 && !g.opened) {
+          g.opened = true;
+          document.getElementById('wish').innerHTML = g.data.msg;
+          document.getElementById('wish').style.display = 'block';
+          for (let i = 0; i < 200; i++) { confetti.push({ x: 0, y: -60, z: 0, vx: p.random(-10, 10), vy: p.random(-6, 0), vz: p.random(-10, 10), col: p.color(p.random(255), p.random(255), p.random(255)) }); }
         }
       }
-
-      function drawConfetti() {
-        for (let i = confetti.length - 1; i >= 0; i--) {
-          let c = confetti[i];
-          p.push(); p.translate(c.x, c.y, c.z); p.fill(c.col); p.noStroke(); p.sphere(4);
-          c.x += c.vx; c.y += c.vy; c.z += c.vz; c.vy += 0.25;
-          if (c.y > 500) confetti.splice(i, 1);
-          p.pop();
-        }
+      p.translate(g.x, g.y, g.z);
+      if (!g.opened) {
+        p.fill(g.data.col); p.stroke(0); p.strokeWeight(2); p.box(g.size);
+        p.push(); p.translate(0, -g.size / 2 - 6, 0); p.fill(g.data.ribbon); p.box(g.size + 12, 12, g.size + 12); p.pop();
+      } else {
+        p.fill(g.data.col[0] * 0.6, g.data.col[1] * 0.6, g.data.col[2] * 0.6); p.box(g.size, g.size / 2, g.size);
+        p.push(); p.translate(0, -g.size, 0); p.rotateX(-p.PI / 2); p.fill(g.data.col); p.box(g.size + 10, g.size + 10, 10); p.pop();
       }
-
-      p.mousePressed = () => {
-        if (scene === 1 && !selectedGift) {
-          for (let g of gifts) {
-            let rx = g.x * p.cos(angle) + g.z * p.sin(angle);
-            let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, rx, g.y);
-            if (d < g.size * 0.8) {
-              selectedGift = g;
-              g.flying = true;
-              break;
-            }
-          }
-        }
-      };
-
-      p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
-    });
-  </script>
+      p.pop();
+    }
+  }
+  function drawConfetti() {
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      let c = confetti[i]; p.push(); p.translate(c.x, c.y, c.z); p.fill(c.col); p.noStroke(); p.sphere(4);
+      c.x += c.vx; c.y += c.vy; c.z += c.vz; c.vy += 0.25;
+      if (c.y > 500) confetti.splice(i, 1); p.pop();
+    }
+  }
+  p.mousePressed = () => {
+    if (scene === 1 && !selectedGift) {
+      for (let g of gifts) {
+        let rx = g.x * p.cos(angle) + g.z * p.sin(angle);
+        let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, rx, g.y);
+        if (d < g.size * 0.8) { selectedGift = g; g.flying = true; break; }
+      }
+    }
+  };
+  p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
+});
+</script>
 </body>
-</html>
+  </html>
 
 
 
