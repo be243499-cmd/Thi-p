@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thiep 22/12</title>
+  <script type="importmap">
+  { "imports": { "p5": "https://cdn.jsdelivr.net/npm/p5@1.9.0/+esm" } }
+  </script>
+  <style>
+    body{margin:0;background:#000;overflow:hidden;font-family:'Arial', sans-serif}
+    #hint{position:absolute;bottom:20px;width:100%;text-align:center;color:#fff;font-size:15px}
+    #wish{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#FFD700;font-size:26px;text-align:center;display:none;font-weight:bold;text-shadow:0 0 15px #ff0;background:rgba(0,0,0,0.8);padding:25px 30px;border-radius:20px;border:2px solid gold}
+  </style>
+</head>
+<body>
+  <div id="hint">Chạm vào màn hình để phát nhạc 🔊</div>
+  <div id="wish"></div>
+  <script type="module">
+    import p5 from 'p5';
+    new p5((p) => {
+      let angle = 0; 
+      let song, bling, pop; 
+      let snow = []; 
+      let lights = [];
+      let confetti = [];
+      let gifts = [];
+      let scene = 0; // 0: banh, 1: cay thong + hop qua
+      let timer = 0;
+      let musicPlayed = false;
+      let selectedGift = null;
+
+      let giftData = [
+        {name: "Vang", col: [255,215,0], ribbon: [255,0,0], msg: 'Chúc you có nhiều tiền nuôi "ai đó"'},
+        {name: "Hong", col: [255,192,203], ribbon: [255,0,0], msg: 'Chúc you có nhiều niềm vuiii! Sinh nhật vui vẻ^-^'},
+        {name: "Xanh", col: [0,191,255], ribbon: [255,215,0], msg: 'Chúc you làm được những điều you muốn 🍀'},
+        {name: "Do", col: [255,0,0], ribbon: [255,215,0], msg: 'Chúc you sớm có NewYork❤️'},
+        {name: "Tim", col: [138,43,226], ribbon: [255,215,0], msg: 'Chúc you có tất cả trừ những thứ hông cần!'}
+      ];
+
+      p.preload = () => {
+        song = p.loadSound('https://cdn.pixabay.com/download/audio/2022/03/10/audio_d1716fcefd.mp3');
+        bling = p.loadSound('https://cdn.pixabay.com/download/audio/2024/09/01/audio_8c9c9c1b5a.mp3');
+        pop = p.loadSound('https://cdn.pixabay.com/download/audio/2022/03/24/audio_5c4a4c1a1a.mp3');
+      }
+
+      p.setup = () => {
+        p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
+        for(let i=0; i<150; i++) snow.push({x:p.random(-800,800), y:p.random(-800,800), z:p.random(-800,800), s:p.random(2,5)});
+        for(let i=0; i<50; i++) lights.push({x:p.random(-200,200), y:p.random(-250,50), z:p.random(-50,50), c:p.random(255)});
+        
+        let positions = [-220, -110, 0, 110, 220];
+        for(let i=0; i<5; i++){
+          gifts.push({
+            x: positions[i], y: 160, z: 0,
+            size: p.random(45, 75),
+            data: giftData[i],
+            opened: false,
+            flying: false,
+            flyTimer: 0
+          });
+        }
+      };
+
+      p.draw = () => {
+        p.background(5, 10, 30); 
+        p.orbitControl(); 
+        timer++;
+
+        // LẤP LÁNH
+        for(let i=0; i<120; i++){ p.push(); p.translate(p.random(-800,800), p.random(-800,800), p.random(-800,800)); p.fill(255,255,255, p.random(100,255)); p.noStroke(); p.sphere(1.2); p.pop(); }
+        
+        // TUYẾT
+        for(let s of snow){ p.push(); p.translate(s.x, s.y, s.z); p.fill(255); p.noStroke(); p.sphere(s.s); s.y += 2.5; if(s.y > 500) s.y = -500; p.pop(); }
+
+        if(scene == 0){ // SCENE 1: BÁNH TRẮNG XANH
+          drawCake();
+          p.push(); p.translate(0, -280, 0); p.fill(255, 50, 150); p.textSize(45); p.textAlign(p.CENTER); p.text("HAPPY BIRTHDAY TO YOU ❤️", 0, 0); p.pop();
+          p.push(); p.translate(-250, 0, 0); p.fill(255, 215, 0); p.stroke(0); p.strokeWeight(4); p.textSize(120); p.text("22", 0, 0); p.pop();
+          p.push(); p.translate(250, 0, 0); p.fill(255, 215, 0); p.stroke(0); p.strokeWeight(4); p.textSize(120); p.text("12", 0, 0); p.pop();
+          if(timer > 300){ scene = 1; bling.play(); timer = 0; }
+        } 
+        
+        else { // SCENE 2: CÂY THÔNG + 5 HỘP QUÀ
+          p.rotateY(angle); angle += 0.008; 
+          drawTree();
+          drawGifts();
+          drawConfetti();
+          
+          // CHỮ 7 MÀU
+          if(timer > 60 && !selectedGift){
+            p.push();
+            p.translate(0, -360, 0);
+            p.textSize(32);
+            p.textAlign(p.CENTER);
+            let rainbow = [[255,0,0],[255,127,0],[255,255,0],[0,255,0],[0,0,255],[75,0,130],[148,0,211]];
+            let txt = "HÃY NHẤN VÀO MỘT HỘP QUÀ TÙY Ý";
+            for(let i=0; i<txt.length; i++){
+              p.fill(rainbow[i % 7]);
+              p.text(txt[i], (i - txt.length/2)*16, 0);
+            }
+            p.pop();
+          }
+        }
+      };
+
+      function drawCake(){
+        p.push(); p.fill(240, 248, 255); p.noStroke(); p.cylinder(100, 80);
+        p.translate(0, -50, 0); p.fill(135, 206, 235); p.torus(110, 12);
+        p.translate(0, 20, 0); p.rotateX(p.PI/2); p.fill(135, 206, 235); p.torus(105, 6); p.pop();
+      }
+
+      function drawTree(){
+        for(let l of lights){ p.push(); p.translate(l.x, l.y, l.z); let bright = 150 + p.sin(timer*0.3 + l.c)*105; p.fill(255, bright, 0); p.noStroke(); p.sphere(6); p.pop(); }
+        p.fill(139, 69, 19); p.noStroke(); p.cylinder(20, 100);
+        p.translate(0, -80, 0); p.fill(34,139,34);
+        for(let i=0; i<5; i++){ p.cone(110-i*18, 160-i*22); p.translate(0, -75+i*10, 0); }
+        p.push(); p.fill(255,215,0); p.sphere(25); p.pop();
+      }
+      
+      function drawGifts(){
+        for(let g of gifts){
+          p.push();
+          if(g.flying){
+            g.flyTimer++;
+            g.x = p.lerp(g.x, 0, 0.12);
+            g.y = p.lerp(g.y, -60, 0.12);
+            g.size = p.lerp(g.size, 130, 0.12);
+            if(g.flyTimer > 25 && !g.opened){
+              g.opened = true;
+              pop.play();
+              document.getElementById('wish').innerHTML = g.data.msg;
+              document.getElementById('wish').style.display = 'block';
+              for(let i=0; i<200; i++){
+                confetti.push({x:0, y:-60, z:0, vx:p.random(-10,10), vy:p.random(-3,0), vz:p.random(-10,10), col:p.color(p.random(255), p.random(255), p.random(255))});
+              }
+            }
+          }
+          
+          p.translate(g.x, g.y, g.z);
+          if(!g.opened){
+            p.fill(g.data.col); p.stroke(0); p.strokeWeight(2); p.box(g.size);
+            p.push(); p.translate(0, -g.size/2 - 6, 0); p.fill(g.data.ribbon); p.box(g.size+12, 12, g.size+12); p.pop();
+          } else {
+            p.fill(g.data.col[0]*0.6, g.data.col[1]*0.6, g.data.col[2]*0.6); p.box(g.size, g.size/2, g.size);
+            p.push(); p.translate(0, -g.size, 0); p.rotateX(-p.PI/2); p.fill(g.data.col); p.box(g.size+10, g.size+10, 10); p.pop();
+          }
+          p.pop();
+        }
+      }
+      
+      function drawConfetti(){
+        for(let i=confetti.length-1; i>=0; i--){
+          let c = confetti[i];
+          p.push(); p.translate(c.x, c.y, c.z); p.fill(c.col); p.noStroke(); p.sphere(4);
+          c.x += c.vx; c.y += c.vy; c.z += c.vz; c.vy += 0.25;
+          if(c.y > 500) confetti.splice(i,1);
+          p.pop();
+        }
+      }
+
+      p.mousePressed = () => { 
+        if(!musicPlayed){ song.loop(); musicPlayed = true; document.getElementById('hint').style.display = 'none'; }
+        
+        if(scene == 1 && !selectedGift){
+          for(let g of gifts){
+            let d = p.dist(p.mouseX - p.width/2, p.mouseY - p.height/2, g.x, g.y);
+            if(d < g.size){
+              selectedGift = g;
+              g.flying = true;
+              break;
+            }
+          }
+        }
+      }
+      
+      p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); }
+    });
+  </script>
+</body>
+  </html>
