@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thiệp 22/12 3D Chuẩn</title>
+<title>Thiệp 22/12</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": { "p5": "https://cdn.jsdelivr.net/npm/p5@1.9.0/+esm" } }
@@ -20,11 +20,11 @@
 <script type="module">
 import p5 from 'p5';
 new p5((p) => {
-  let snow = [], lights = [], gifts = [], confetti = [], stars = [];
-  let timer = 0, scene = 0, angle = 0;
+  let snow = [], gifts = [], confetti = [], stars = [];
+  let timer = 0, scene = 0;
   let selectedGift = null;
   let cakeAlpha = 0, treeAlpha = 0, textAlpha = 0;
-  let showText = false; // Biến để tap 1 cái mới hiện chữ
+  let showText = false;
   let hintTimer = 0;
   
   let giftData = [
@@ -40,38 +40,34 @@ new p5((p) => {
     p.textFont('Noto Sans');
     for (let i = 0; i < 250; i++) snow.push({ x: p.random(-1200, 1200), y: p.random(-1200, 1200), z: p.random(-1200, 1200), s: p.random(1.5, 4) });
     for (let i = 0; i < 120; i++) stars.push({ x: p.random(-1200, 1200), y: p.random(-1200, 1200), z: p.random(-1200, 1200), a: p.random(150, 255) });
+    // Tạo 5 hộp quà đứng yên
+    let positions = [-230, -115, 0, 115, 230];
+    for (let i = 0; i < 5; i++) {
+      gifts.push({ x: positions[i], y: 170, z: 0, size: 65, data: giftData[i], opened: false, flying: false, flyTimer: 0, scale: 1 });
+    }
   };
 
   p.draw = () => {
-    p.background(2, 2, 16); p.orbitControl(); timer++;
-    hintTimer++;
+    p.background(2, 2, 16); p.orbitControl(); timer++; hintTimer++;
     
-    // Tuyết + Lấp lánh xuyên suốt
+    // Tuyết + Lấp lánh
     for (let st of stars) { p.push(); p.translate(st.x, st.y, st.z); p.fill(255, 255, 255, st.a + p.sin(timer*0.1+st.x)*50); p.noStroke(); p.sphere(1.5); p.pop(); }
     for (let s of snow) { p.push(); p.translate(s.x, s.y, s.z); p.fill(255, 255, 255, 200); p.noStroke(); p.sphere(s.s); s.y += 3; if (s.y > 700) s.y = -700; p.pop(); }
 
     if (scene === 0) { // SCENE 1: BÁNH KEM
       cakeAlpha = p.min(cakeAlpha + 4, 255);
       drawCake(cakeAlpha);
-      if(showText){
-        textAlpha = p.min(textAlpha + 5, 255);
-        drawCakeText(textAlpha);
-        drawConfettiCake(textAlpha);
-      }
-      // Thông báo hiện 1 phút = 3600 frame
+      if(showText){ textAlpha = p.min(textAlpha + 5, 255); drawCakeText(textAlpha); drawConfettiCake(textAlpha); }
       if(hintTimer < 3600) document.getElementById('hint').innerHTML = "Dùng 2 ngón tay để xoay và thu phóng màn hình";
       else if(!showText) document.getElementById('hint').innerHTML = "Chạm 1 lần để hiện chữ | Bấm 2 lần để xem tiếp";
       else document.getElementById('hint').innerHTML = "Bấm 2 lần vào màn hình để xem tiếp";
     } 
     
-    else { // SCENE 2: CÂY THÔNG + QUÀ
+    else { // SCENE 2: CÂY THÔNG + QUÀ ĐỨNG YÊN
       treeAlpha = p.min(treeAlpha + 4, 255);
-      p.push(); p.rotateY(angle); angle += 0.005; 
       drawTree(treeAlpha); 
       drawGifts(treeAlpha); 
-      drawConfetti(); 
-      p.pop();
-      
+      drawConfetti();
       if (treeAlpha > 200 && !selectedGift) {
         p.push(); p.translate(0, -350, 0); p.textSize(26); p.textAlign(p.CENTER); p.textStyle(p.BOLD);
         let rainbow = [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 150, 255], [130, 80, 255], [238, 130, 238]];
@@ -84,30 +80,33 @@ new p5((p) => {
 
   function drawCake(alpha){
     p.push(); 
-    // TẦNG 1 TO
-    p.fill(255, 255, 255, alpha); p.noStroke(); p.cylinder(110, 70); 
-    p.translate(0, 35, 0); p.fill(135, 206, 235, alpha); p.torus(112, 6); // VIỀN XANH NẰM NGANG DÍNH VÀO ĐÁY TẦNG 1
+    // BÁNH KIỂU BO TRÒN GIỐNG HÌNH BẠN GỬI
+    // Tầng 1 to
+    p.fill(255, 255, 255, alpha); p.noStroke();
+    p.box(240, 80, 240, 20); // box bo góc 20px
+    p.translate(0, 15, 0); p.fill(30, 144, 255, alpha); p.box(250, 12, 250, 20); // Viền xanh ở giữa thân tầng 1
+    p.translate(0, -15, 0);
     
-    // TẦNG 2 NHỎ - DÍNH LIỀN KHOẢNG CÁCH = 0
-    p.translate(0, -70, 0);
-    p.fill(255, 255, 255, alpha); p.cylinder(75, 50);
-    p.translate(0, 25, 0); p.fill(135, 206, 235, alpha); p.torus(77, 5); // VIỀN XANH NẰM NGANG DÍNH VÀO ĐÁY TẦNG 2
+    // Tầng 2 nhỏ - DÍNH LIỀN
+    p.translate(0, -65, 0);
+    p.fill(255, 255, 255, alpha); p.box(160, 60, 160, 15);
+    p.translate(0, 10, 0); p.fill(30, 144, 255, alpha); p.box(170, 10, 170, 15); // Viền xanh ở giữa thân tầng 2
+    p.translate(0, -10, 0);
     
-    // 1 CÂY NẾN DÍNH VÀO TẦNG 2 KHOẢNG CÁCH = 0
-    p.translate(0, -25, 0);
-    p.fill(255,215,0, alpha); p.cylinder(6, 25);
-    p.translate(0, -12.5, 0); p.fill(255,140,0, alpha); p.sphere(10);
+    // NẾN DÍNH LIỀN
+    p.translate(0, -40, 0);
+    p.fill(255,165,0, alpha); p.cylinder(7, 28);
+    p.translate(0, -14, 0); p.fill(255,255,0, alpha); p.sphere(12); // Ngọn lửa vàng
     p.pop();
   }
 
   function drawCakeText(alpha){
     p.textStyle(p.BOLD); p.stroke(255, alpha); p.strokeWeight(5);
     p.fill(255, 0, 0, alpha); p.textSize(44);
-    p.push(); p.translate(0, -290, 0); p.text("HAPPY BIRTHDAY", 0, 0); p.pop(); // Trên, cách 5mm
-    
+    p.push(); p.translate(0, -290, 0); p.text("HAPPY BIRTHDAY", 0, 0); p.pop();
     p.textSize(125);
-    p.push(); p.translate(-255, 0, 0); p.text("22", 0, 0); p.pop(); // Trái, cách 5mm
-    p.push(); p.translate(255, 0, 0); p.text("12", 0, 0); p.pop(); // Phải, cách 5mm
+    p.push(); p.translate(-255, 0, 0); p.text("22", 0, 0); p.pop();
+    p.push(); p.translate(255, 0, 0); p.text("12", 0, 0); p.pop();
     p.noStroke();
   }
   
@@ -118,53 +117,36 @@ new p5((p) => {
   }
 
   function drawTree(alpha){
-    p.translate(0, 80, 0); p.fill(101, 67, 33, alpha); p.cylinder(22, 100); // Thân
+    p.push(); p.translate(0, 80, 0); p.fill(101, 67, 33, alpha); p.cylinder(22, 100); // Thân
     p.translate(0, -80, 0); 
     
-    // 7 TẦNG ĐẢO NGƯỢC: MẶT TRÒN Ở DƯỚI, MŨI NHỌN HƯỚNG LÊN
+    // CÂY THÔNG 7 TẦNG BÌNH THƯỜNG: MŨI NHỌN HƯỚNG LÊN
     for (let i = 0; i < 7; i++) {
-      let r = 120 - i*15;
-      let h = 45;
-      let y = -i*40;
-      p.push(); p.translate(0, y, 0); p.fill(0, 100 + i*10, 0, alpha); p.noStroke();
-      if(i < 6) { // 6 tầng cụt: xoay 180 độ
-        p.rotateX(p.PI); 
-        p.cone(r, h, 24, 1, true, true);
-      } 
-      else { // Tầng 7 nhọn: mũi nhọn hướng lên
-        p.cone(r*0.6, h, 24);
-      }
-      // ĐÈN DÍNH CHẶT VÀO TẦNG KHOẢNG CÁCH = 0
+      let r = 120 - i*15; let h = 45; let y = -i*40;
+      p.push(); p.translate(0, y, 0); p.fill(0, 120 + i*8, 0, alpha); p.noStroke();
+      if(i < 6) { p.cone(r, h, 24, 1, true, true); } // 6 tầng cụt
+      else { p.cone(r*0.6, h, 24); } // Tầng 7 nhọn
+      // Đèn dính trên tầng
       let numLights = 12 - i;
       for(let j=0;j<numLights;j++){
         let a = j * p.TWO_PI / numLights;
-        p.push(); p.translate(p.cos(a)*(r-3), i<6 ? h/2-2 : -h/2+2, p.sin(a)*(r-3));
+        p.push(); p.translate(p.cos(a)*(r-3), -h/2+2, p.sin(a)*(r-3));
         let bright = 200 + p.sin(timer * 0.4 + j) * 55;
         p.fill(255, bright, 0, alpha); p.sphere(4.5); p.pop();
       }
       p.pop();
     }
-    // Sao 5 cánh vàng trên đỉnh
+    // Sao 5 cánh
     p.push(); p.translate(0, -280, 0); p.fill(255, 215, 0, alpha);
     p.beginShape(); for(let i=0;i<10;i++){ let r = i%2==0?22:10; let a = i*p.PI/5 - p.PI/2; p.vertex(p.cos(a)*r, p.sin(a)*r); } p.endShape(p.CLOSE); p.pop();
+    p.pop();
   }
   
   function drawGifts(alpha){
-    let radius = 230;
-    if(gifts.length === 0){
-      for (let i = 0; i < 5; i++) {
-        let ang = i * p.TWO_PI / 5;
-        gifts.push({ angle: ang, y: 170, size: 65, data: giftData[i], opened: false, flying: false, flyTimer: 0, scale: 1 });
-      }
-    }
-    
     for (let g of gifts) {
-      let x = p.cos(g.angle) * radius;
-      let z = p.sin(g.angle) * radius;
-      
       p.push();
       if (g.flying) {
-        g.flyTimer++; g.scale = p.lerp(g.scale, 1.3, 0.15); x = p.lerp(x, 0, 0.15); g.y = p.lerp(g.y, -50, 0.15);
+        g.flyTimer++; g.scale = p.lerp(g.scale, 1.3, 0.15); g.x = p.lerp(g.x, 0, 0.15); g.y = p.lerp(g.y, -50, 0.15);
         if (g.flyTimer > 20 && !g.opened) {
           g.opened = true;
           document.getElementById('wish').innerHTML = g.data.msg;
@@ -172,7 +154,7 @@ new p5((p) => {
           for (let i = 0; i < 250; i++) { confetti.push({ x: 0, y: -50, z: 0, vx: p.random(-12, 12), vy: p.random(-8, 0), vz: p.random(-12, 12), life: 100, col: p.color(p.random(255), p.random(255), p.random(255)) }); }
         }
       }
-      p.translate(x, g.y, z); p.scale(g.scale);
+      p.translate(g.x, g.y, g.z); p.scale(g.scale);
       if (!g.opened) {
         p.fill(g.data.col[0], g.data.col[1], g.data.col[2], alpha); p.stroke(0); p.strokeWeight(1.5); p.box(g.size);
         p.push(); p.translate(0, -g.size / 2 - 5, 0); p.fill(g.data.ribbon[0], g.data.ribbon[1], g.data.ribbon[2], alpha); p.box(g.size + 10, 10, g.size + 10); p.pop();
@@ -194,25 +176,17 @@ new p5((p) => {
     }
   }
   
-  p.mousePressed = () => { // CHẠM 1 CÁI ĐỂ HIỆN CHỮ
-    if(scene === 0 && !showText) showText = true;
-    
-    if (scene === 1 && !selectedGift) { // BẤM ĐÚNG HỘP MỚI MỞ
+  p.mousePressed = () => { if(scene === 0 && !showText) showText = true;
+    if (scene === 1 && !selectedGift) {
       for (let g of gifts) {
-        let x = p.cos(g.angle) * 230;
-        let z = p.sin(g.angle) * 230;
-        let screenX = x * p.cos(angle) - z * p.sin(angle);
-        let screenY = g.y;
-        let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, screenX, screenY);
+        let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, g.x, g.y);
         if (d < g.size * 0.85) { selectedGift = g; g.flying = true; break; }
       }
     }
   };
-  
-  p.doubleClicked = () => { if(scene === 0){ scene = 1; } } // BẤM 2 CÁI ĐỂ CHUYỂN
-  
+  p.doubleClicked = () => { if(scene === 0){ scene = 1; } }
   p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
 });
 </script>
 </body>
-  </html>
+</html>
