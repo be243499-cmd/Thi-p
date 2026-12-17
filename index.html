@@ -120,19 +120,32 @@ new p5((p) => {
     p.push(); p.translate(0, 80, 0); p.fill(101, 67, 33, alpha); p.cylinder(22, 100); // Thân
     p.translate(0, -80, 0); 
     
-    // CÂY THÔNG 7 TẦNG BÌNH THƯỜNG: MŨI NHỌN HƯỚNG LÊN
+        // CÂY THÔNG 7 TẦNG: XOAY NGƯỢC ĐỂ MŨI NHỌN HƯỚNG LÊN
     for (let i = 0; i < 7; i++) {
-      let r = 120 - i*15; let h = 45; let y = -i*40;
-      p.push(); p.translate(0, y, 0); p.fill(0, 120 + i*8, 0, alpha); p.noStroke();
-      if(i < 6) { p.cone(r, h, 24, 1, true, true); } // 6 tầng cụt
-      else { p.cone(r*0.6, h, 24); } // Tầng 7 nhọn
-      // Đèn dính trên tầng
+      let r = 120 - i * 15;
+      let h = 55;
+      let y = -i * 38;
+      p.push();
+      p.translate(0, y, 0);
+      p.fill(0, 120 + i * 8, 0, alpha);
+      p.noStroke();
+
+      // Lật ngược cone() 180 độ theo trục X để đỉnh nhọn hướng lên trên
+      p.push();
+      p.rotateX(p.PI);
+      p.cone(r, h, 24);
+      p.pop();
+
+      // Đèn gắn quanh mép dưới của từng tầng lá
       let numLights = 12 - i;
-      for(let j=0;j<numLights;j++){
+      for (let j = 0; j < numLights; j++) {
         let a = j * p.TWO_PI / numLights;
-        p.push(); p.translate(p.cos(a)*(r-3), -h/2+2, p.sin(a)*(r-3));
+        p.push();
+        p.translate(p.cos(a) * (r - 4), h / 2 - 4, p.sin(a) * (r - 4));
         let bright = 200 + p.sin(timer * 0.4 + j) * 55;
-        p.fill(255, bright, 0, alpha); p.sphere(4.5); p.pop();
+        p.fill(255, bright, 0, alpha);
+        p.sphere(4.5);
+        p.pop();
       }
       p.pop();
     }
