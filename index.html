@@ -1,1 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thiệp 22/12 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": { "p5": "https://cdn.jsdelivr.net/npm/p5@1.9.0/+esm" } }
+</script>
+<style>
+  body { margin: 0; background: #020210; overflow: hidden; font-family: 'Noto Sans', sans-serif; }
+  #hint { position: absolute; bottom: 6%; width: 100%; text-align: center; color: #fff; font-size: 16px; text-shadow: 0 0 8px #000; z-index: 10; }
+  #wish { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #FFD700; font-size: 26px; text-align: center; display: none; font-weight: 700; text-shadow: 0 0 20px #ff0; background: rgba(0, 0, 0, 0.9); padding: 30px 35px; border-radius: 25px; border: 3px solid gold; z-index: 20; max-width: 85%; font-family: 'Noto Sans', sans-serif; }
+</style>
+</head>
+<body>
+<div id="hint">Dùng 2 ngón tay để xoay và thu phóng màn hình</div>
+<div id="wish"></div>
+<script type="module">
+import p5 from 'p5';
+new p5((p) => {
+  let snow = [], lights = [], gifts = [], confetti = [], stars = [];
+  let timer = 0, scene = 0, angle = 0;
+  let selectedGift = null;
+  let cakeAlpha = 0, treeAlpha = 0, textAlpha = 0;
+  
+  let giftData = [
+    { col:[255,215,0], ribbon:[255,0,0], msg: "chào🎁" },
+    { col:[255,192,203], ribbon:[255,0,0], msg: "7🌟" },
+    { col:[0,191,255], ribbon:[255,215,0], msg: "9✨️" },
+    { col:[255,0,0], ribbon:[255,215,0], msg: "54❤️" },
+    { col:[138,43,226], ribbon:[255,215,0], msg: "67🌠" }
+  ];
 
+  p.setup = () => {
+    p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
+    p.textFont('Noto Sans');
+    for (let i = 0; i < 200; i++) snow.push({ x: p.random(-1000, 1000), y: p.random(-1000, 1000), z: p.random(-1000, 1000), s: p.random(1.5, 4) });
+    for (let i = 0; i < 100; i++) stars.push({ x: p.random(-1000, 1000), y: p.random(-1000, 1000), z: p.random(-1000, 1000), a: p.random(150, 255) });
+  };
+
+  p.draw = () => {
+    p.background(2, 2, 16); p.orbitControl(); timer++;
+    
+    // Lấp lánh + Tuyết rơi xuyên suốt
+    for (let st of stars) { p.push(); p.translate(st.x, st.y, st.z); p.fill(255, 255, 255, st.a + p.sin(timer*0.1+st.x)*50); p.noStroke(); p.sphere(1.5); p.pop(); }
+    for (let s of snow) { p.push(); p.translate(s.x, s.y, s.z); p.fill(255, 255, 255, 200); p.noStroke(); p.sphere(s.s); s.y += 3; if (s.y > 600) s.y = -600; p.pop(); }
+
+    if (scene === 0) { // SCENE 1: BÁNH KEM
+      cakeAlpha = p.min(cakeAlpha + 4, 255);
+      textAlpha = p.min(textAlpha + 3, 255);
+      drawCake(cakeAlpha);
+      drawCakeText(textAlpha);
+      drawConfettiCake(textAlpha);
+      document.getElementById('hint').innerHTML = "Bấm 2 lần vào màn hình để xem tiếp";
+    } 
+    
+    else { // SCENE 2: CÂY THÔNG + QUÀ
+      treeAlpha = p.min(treeAlpha + 4, 255);
+      p.push(); p.rotateY(angle); angle += 0.005; 
+      drawTree(treeAlpha); 
+      drawGifts(treeAlpha); 
+      drawConfetti(); 
+      p.pop();
+      
+      if (treeAlpha > 200 && !selectedGift) {
+        p.push(); p.translate(0, -350, 0); p.textSize(26); p.textAlign(p.CENTER); p.textStyle(p.BOLD);
+        let rainbow = [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 150, 255], [130, 80, 255], [238, 130, 238]];
+        let txt = "HÃY CHỌN MỘT HỘP QUÀ TÙY Ý";
+        for (let i = 0; i < txt.length; i++) { p.fill(rainbow[i % 7]); p.text(txt[i], (i - txt.length / 2) * 16, 0); }
+        p.pop();
+      }
+    }
+  };
+
+  function drawCake(alpha){
+    p.push(); 
+    // Tầng 1
+    p.fill(255, 255, 255, alpha); p.noStroke(); p.cylinder(110, 70); 
+    p.translate(0, -35, 0); p.fill(135, 206, 235, alpha); p.torus(112, 6); // Viền xanh tầng 1 - ôm tròn
+    
+    // Tầng 2
+    p.translate(0, -50, 0);
+    p.fill(255, 255, 255, alpha); p.cylinder(75, 50);
+    p.translate(0, -25, 0); p.fill(135, 206, 235, alpha); p.torus(77, 5); // Viền xanh tầng 2 - ôm tròn
+    
+    // 1 Cây nến ở giữa
+    p.translate(0, -35, 0);
+    p.fill(255,215,0, alpha); p.cylinder(6, 25);
+    p.translate(0, -18, 0); p.fill(255,140,0, alpha); p.sphere(10);
+    p.pop();
+  }
+
+  function drawCakeText(alpha){
+    p.textStyle(p.BOLD); p.stroke(255, alpha); p.strokeWeight(4);
+    p.fill(255, 0, 0, alpha); p.textSize(42);
+    p.push(); p.translate(0, -280, 0); p.text("HAPPY BIRTHDAY", 0, 0); p.pop(); // Trên, cách 5mm
+    
+    p.textSize(120);
+    p.push(); p.translate(-250, 0, 0); p.text("22", 0, 0); p.pop(); // Trái, cách 5mm
+    p.push(); p.translate(250, 0, 0); p.text("12", 0, 0); p.pop(); // Phải, cách 5mm
+    p.noStroke();
+  }
+  
+  function drawConfettiCake(alpha){
+    if(p.frameCount % 10 === 0 && alpha > 200){
+      for(let i=0;i<3;i++) confetti.push({x:p.random(-150,150), y:-260, z:p.random(-50,50), vx:p.random(-1,1), vy:p.random(1,3), vz:0, life:60, col:p.color(p.random(255),p.random(255),p.random(255))})
+    }
+  }
+
+  function drawTree(alpha){
+    p.translate(0, -80, 0); 
+    // 7 tầng: 6 tầng cụt + 1 tầng nhọn
+    for (let i = 0; i < 7; i++) {
+      let r = 120 - i*15;
+      let h = 45;
+      let y = -i*40;
+      p.push(); p.translate(0, y, 0); p.fill(0, 100 + i*10, 0, alpha); p.noStroke(); // Xanh lá đậm dần
+      if(i < 6) p.cone(r, h, 24, 1, true, true); // 6 tầng cụt
+      else p.cone(r*0.6, h, 24); // Tầng 7 nhọn
+      // Đèn dính trên tầng
+      let numLights = 12 - i;
+      for(let j=0;j<numLights;j++){
+        let a = j * p.TWO_PI / numLights;
+        p.push(); p.translate(p.cos(a)*(r-5), -h/2+5, p.sin(a)*(r-5));
+        let bright = 200 + p.sin(timer * 0.4 + j) * 55;
+        p.fill(255, bright, 0, alpha); p.sphere(4); p.pop();
+      }
+      p.pop();
+    }
+    // Sao 5 cánh vàng trên đỉnh
+    p.push(); p.translate(0, -280, 0); p.fill(255, 215, 0, alpha); p.rotateX(p.PI);
+    p.beginShape(); for(let i=0;i<10;i++){ let r = i%2==0?22:10; let a = i*p.PI/5 - p.PI/2; p.vertex(p.cos(a)*r, p.sin(a)*r); } p.endShape(p.CLOSE); p.pop();
+    
+    p.translate(0, 80, 0); p.fill(101, 67, 33, alpha); p.cylinder(22, 100); // Thân
+  }
+  
+  function drawGifts(alpha){
+    let radius = 230;
+    if(gifts.length === 0){
+      for (let i = 0; i < 5; i++) {
+        let ang = i * p.TWO_PI / 5;
+        gifts.push({ angle: ang, y: 170, size: 65, data: giftData[i], opened: false, flying: false, flyTimer: 0, scale: 1 });
+      }
+    }
+    
+    for (let g of gifts) {
+      let x = p.cos(g.angle) * radius;
+      let z = p.sin(g.angle) * radius;
+      
+      p.push();
+      if (g.flying) {
+        g.flyTimer++; g.scale = p.lerp(g.scale, 1.3, 0.15); x = p.lerp(x, 0, 0.15); g.y = p.lerp(g.y, -50, 0.15);
+        if (g.flyTimer > 20 && !g.opened) {
+          g.opened = true;
+          document.getElementById('wish').innerHTML = g.data.msg;
+          document.getElementById('wish').style.display = 'block';
+          for (let i = 0; i < 250; i++) { confetti.push({ x: 0, y: -50, z: 0, vx: p.random(-12, 12), vy: p.random(-8, 0), vz: p.random(-12, 12), life: 100, col: p.color(p.random(255), p.random(255), p.random(255)) }); }
+        }
+      }
+      p.translate(x, g.y, z); p.scale(g.scale);
+      if (!g.opened) {
+        p.fill(g.data.col[0], g.data.col[1], g.data.col[2], alpha); p.stroke(0); p.strokeWeight(1.5); p.box(g.size);
+        p.push(); p.translate(0, -g.size / 2 - 5, 0); p.fill(g.data.ribbon[0], g.data.ribbon[1], g.data.ribbon[2], alpha); p.box(g.size + 10, 10, g.size + 10); p.pop(); // Nơ
+      } else {
+        p.fill(g.data.col[0] * 0.5, g.data.col[1] * 0.5, g.data.col[2] * 0.5, alpha); p.box(g.size, g.size / 2, g.size);
+        p.push(); p.translate(0, -g.size, 0); p.rotateX(-p.PI / 2); p.fill(g.data.col[0], g.data.col[1], g.data.col[2], alpha); p.box(g.size + 8, g.size + 8, 8); p.pop();
+      }
+      p.pop();
+    }
+  }
+  
+  function drawConfetti() {
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      let c = confetti[i]; 
+      if(c.life <= 0) {confetti.splice(i,1); continue;}
+      p.push(); p.translate(c.x, c.y, c.z); p.fill(c.col); p.noStroke(); p.sphere(4);
+      c.x += c.vx; c.y += c.vy; c.z += c.vz; c.vy += 0.3; c.life--;
+      p.pop();
+    }
+  }
+  
+  p.doubleClicked = () => { if(scene === 0){ scene = 1; } }
+  
+  p.mousePressed = () => {
+    if (scene === 1 && !selectedGift) {
+      for (let g of gifts) {
+        let x = p.cos(g.angle) * 230;
+        let z = p.sin(g.angle) * 230;
+        let screenX = x * p.cos(angle) - z * p.sin(angle);
+        let screenY = g.y;
+        let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, screenX, screenY);
+        if (d < g.size * 0.85) { selectedGift = g; g.flying = true; break; } // PHẢI BẤM ĐÚNG HỘP MỚI MỞ
+      }
+    }
+  };
+  
+  p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
+});
+</script>
+</body>
+                       </html>
