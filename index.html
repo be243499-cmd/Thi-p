@@ -20,8 +20,12 @@
 <script type="module">
 import p5 from 'p5';
 new p5((p) => {
+  let myFont;
   let snow = [], gifts = [], confetti = [], stars = [];
   let timer = 0, scene = 0;
+  p.preload = () => {
+    myFont = p.loadFont('https://gstatic.com');
+  };
   let selectedGift = null;
   let cakeAlpha = 0, treeAlpha = 0, textAlpha = 0;
   let showText = false;
@@ -37,7 +41,7 @@ new p5((p) => {
 
   p.setup = () => {
     p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
-    p.textFont('Noto Sans');
+    p.textFont(myFont);
     for (let i = 0; i < 250; i++) snow.push({ x: p.random(-1200, 1200), y: p.random(-1200, 1200), z: p.random(-1200, 1200), s: p.random(1.5, 4) });
     for (let i = 0; i < 120; i++) stars.push({ x: p.random(-1200, 1200), y: p.random(-1200, 1200), z: p.random(-1200, 1200), a: p.random(150, 255) });
     // Tạo 5 hộp quà đứng yên
@@ -100,14 +104,13 @@ new p5((p) => {
     p.pop();
   }
 
-  function drawCakeText(alpha){
-    p.textStyle(p.BOLD); p.stroke(255, alpha); p.strokeWeight(5);
+    function drawCakeText(alpha){
+    p.textAlign(p.CENTER, p.CENTER);
     p.fill(255, 0, 0, alpha); p.textSize(44);
-    p.push(); p.translate(0, -290, 0); p.text("HAPPY BIRTHDAY", 0, 0); p.pop();
-    p.textSize(125);
-    p.push(); p.translate(-255, 0, 0); p.text("22", 0, 0); p.pop();
-    p.push(); p.translate(255, 0, 0); p.text("12", 0, 0); p.pop();
-    p.noStroke();
+    p.push(); p.translate(0, -250, 0); p.text("HAPPY BIRTHDAY", 0, 0); p.pop();
+    p.fill(255, 215, 0, alpha); p.textSize(110);
+    p.push(); p.translate(-230, 0, 0); p.text("22", 0, 0); p.pop();
+    p.push(); p.translate(230, 0, 0); p.text("12", 0, 0); p.pop();
   }
   
   function drawConfettiCake(alpha){
