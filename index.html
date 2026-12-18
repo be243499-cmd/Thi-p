@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thiệp 22/12 Pro</title>
+<title>Thiệp 22/12 Pro Final</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; background: #000; overflow: hidden; font-family: 'Noto Sans', sans-serif; }
@@ -19,7 +19,6 @@
 <div id="hint">Hãy nhấn vào màn hình</div>
 <div id="wishBox"><span id="closeWish">×</span><div id="wishText"></div></div>
 
-<!-- ĐỔI LINK NHẠC MỚI CHO CHẮC CHẮN PHÁT ĐƯỢC -->
 <audio id="bgm" loop>
   <source src="https://cdn.pixabay.com/download/audio/2023/01/03/audio_7b12e1e9e1.mp3" type="audio/mpeg">
 </audio>
@@ -56,7 +55,6 @@ new p5((p) => {
     clickSound = document.getElementById('clickSound'); clickSound.volume = 0.8;
     for(let i=0;i<250;i++) snow.push({x:p.random(p.width), y:p.random(-200,p.height), s:p.random(2,5), speed:p.random(1,2.5)});
     
-    // 5 hộp quà rải quanh cây giống ảnh 8
     let giftCols = [[255,105,180],[255,0,0],[255,215,0],[30,144,255],[138,43,226]];
     let giftPos = [
       {x:p.width*0.25, y:p.height*0.78}, {x:p.width*0.75, y:p.height*0.78},
@@ -81,10 +79,9 @@ new p5((p) => {
     drawSnow();
     drawConfetti();
     
-    circleSize = p.lerp(circleSize, targetCircle, 0.05); // Mở khung chậm hơn
+    circleSize = p.lerp(circleSize, targetCircle, 0.05);
   };
   
-  // ===== PHẦN BÁNH =====
   function runCakePart(){
     if(step === 0) { document.getElementById('hint').innerHTML = "Hãy nhấn vào màn hình"; }
     if(step === 1){
@@ -97,7 +94,7 @@ new p5((p) => {
     if(step === 2){
       p.push(); p.translate(shakeOffset, shakeOffset);
       p.fill(255); p.textSize(38); p.textAlign(p.CENTER, p.CENTER); p.textStyle(p.BOLD);
-      p.text("Cần một chút\nánh sáng 🔥", p.width/2, p.height/2); // TÁCH DÒNG
+      p.text("Cần một chút\nánh sáng 🔥", p.width/2, p.height/2);
       p.pop();
       document.getElementById('hint').style.display = 'block';
       document.getElementById('hint').innerHTML = "Hãy nhấn vào màn hình";
@@ -132,6 +129,149 @@ new p5((p) => {
   function drawCake1(x, y, size){
     p.push(); p.translate(x, y); p.rectMode(p.CENTER);
     p.fill(255, 253, 248); p.stroke(230); p.strokeWeight(3);
-    p.rect(0, size*0.12, size*0.75, size*0.42, 25); // Tầng 1
+    p.rect(0, size*0.12, size*0.75, size*0.42, 25);
     p.fill(100, 180, 255); p.noStroke();
-    p.rect(0, size*0.12 - size*0.21, size*0.8, size
+    p.rect(0, size*0.12 - size*0.21, size*0.8, size*0.06, 25);
+    for(let i=-3;i<=3;i++){ p.ellipse(i*size*0.11, size*0.12 - size*0.24, 18, 28); }
+    p.fill(255); p.rect(0, -size*0.15, size*0.5, size*0.35, 18);
+    p.fill(100, 180, 255); p.rect(0, -size*0.15 - size*0.175, size*0.55, size*0.05, 18);
+    p.fill(120, 170, 255); p.rect(-size*0.09, -size*0.38, size*0.14, size*0.22, 12);
+    p.fill(255, 230, 150); p.rect(size*0.09, -size*0.38, size*0.14, size*0.22, 12);
+    p.textSize(size*0.16); p.textAlign(p.CENTER); p.textStyle(p.BOLD); p.noStroke();
+    p.fill(255); p.text("2", -size*0.09, -size*0.35); p.text("3", size*0.09, -size*0.35);
+    p.pop();
+  }
+  
+  function drawCake2(x, y, size){
+    drawCake1(x, y, size);
+    if(showCandles){
+      p.fill(255,255,0, 220 + p.sin(timer*0.6)*35); p.ellipse(x-size*0.09, y-size*0.49, 22, 32);
+      p.fill(255,165,0, 220 + p.sin(timer*0.6)*35); p.ellipse(x+size*0.09, y-size*0.49, 22, 32);
+    }
+    p.push(); p.translate(shakeOffset, shakeOffset);
+    p.textStyle(p.BOLD); p.stroke(255); p.strokeWeight(6);
+    p.fill(100, 160, 255); p.textSize(size*0.11); p.textAlign(p.CENTER);
+    p.text("HAPPY BIRTHDAY", x, y - size*0.65);
+    p.fill(100, 160, 255); p.textSize(size*0.2);
+    p.text("22", x - size*0.3, y + size*0.15);
+    p.fill(255, 220, 150); p.text("12", x + size*0.3, y + size*0.15);
+    p.noStroke(); p.pop();
+  }
+  
+  function runTransition(){
+    bgm.pause(); noel.play().catch(()=>{});
+    document.getElementById('hint').innerHTML = "Cây thông đang xuất hiện...";
+    step = 7;
+  }
+  
+  function drawTreeGrowing(){
+    bgColor = [240, 248, 255];
+    treeHeight = p.min(treeHeight + 4, p.height * 0.72);
+    p.push(); p.translate(shakeOffset, shakeOffset);
+    drawTree(p.width/2, p.height*0.92, treeHeight);
+    p.pop();
+    if(treeHeight >= p.height * 0.72 - 1) { step = 8; }
+  }
+  
+  function drawTree(x, y, h){
+    p.fill(101, 67, 33); p.rect(x-28, y-h*0.08, 56, h*0.08);
+    for(let i=0;i<7;i++){
+      let layerH = h * 0.125; let layerY = y - h*0.08 - i*layerH; let r = 130 - i*12;
+      p.fill(28, 120, 28); p.noStroke();
+      p.triangle(x-r, layerY+layerH, x+r, layerY+layerH, x, layerY);
+      p.fill(40, 140, 40); p.triangle(x-r*0.8, layerY+layerH*0.7, x+r*0.8, layerY+layerH*0.7, x, layerY);
+    }
+    p.fill(255,215,0); p.stroke(255,240,180); p.strokeWeight(2);
+    p.beginShape(); for(let i=0;i<10;i++){ let r=i%2?12:24; let a=i*p.PI/5 - p.PI/2; p.vertex(x+p.cos(a)*r, y-h-p.sin(a)*r); } p.endShape(p.CLOSE); p.noStroke();
+    let letters = "PHẠMĐÌNHLÊDUY";
+    let letterCols = [[255,50,50],[255,150,0],[255,255,0],[0,230,0],[0,230,230],[50,100,255],[180,50,255],[255,100,200],[255,180,0],[0,200,100],[255,50,150],[255,215,0],[150,150,150]];
+    p.textSize(26); p.textStyle(p.BOLD); p.textAlign(p.CENTER);
+    for(let i=0;i<letters.length;i++){
+      p.fill(letterCols[i]);
+      let ly = y - h*0.88 + i* (h*0.105);
+      p.text(letters[i], x + p.sin(i*0.8)*35, ly);
+    }
+  }
+  
+  function drawLights(){
+    drawTree(p.width/2, p.height*0.92, p.height*0.72);
+    lightTimer++;
+    if(lightTimer > 40){ lightStep++; lightTimer=0; }
+    for(let i=0;i<lightStep && i<lightColors.length;i++){
+      let col = lightColors[i];
+      let angle = i * 0.8;
+      let lx = p.width/2 + p.cos(angle)* (90 + i*8);
+      let ly = p.height*0.92 - 80 - i*35;
+      p.fill(col[0], col[1], col[2], 180 + p.sin(timer*0.4+i)*75);
+      p.ellipse(lx, ly, 18, 18);
+      p.fill(255,255,255,100); p.ellipse(lx, ly, 25, 25);
+    }
+    if(lightStep >= lightColors.length) { step = 9; document.getElementById('hint').innerHTML = "Hãy chọn 1 hộp quà tùy ý"; }
+  }
+  
+  function drawGifts(){
+    drawTree(p.width/2, p.height*0.92, p.height*0.72);
+    for(let g of gifts){
+      g.scale = p.lerp(g.scale, g.targetScale, 0.15);
+      p.push(); p.translate(g.x + shakeOffset, g.y + shakeOffset); p.scale(g.scale);
+      if(!g.opened){
+        p.fill(g.col[0], g.col[1], g.col[2]); p.stroke(0); p.strokeWeight(2.5);
+        p.rect(-g.size/2, -g.size/2, g.size, g.size, 10);
+        p.fill(255,255,255,120); p.rect(-g.size/2, -g.size/2, g.size, 12, 10);
+        p.rect(-6, -g.size/2, 12, g.size, 5);
+      } else {
+        p.fill(g.col[0]*0.4, g.col[1]*0.4, g.col[2]*0.4); p.rect(-g.size/2, 0, g.size, g.size/2, 10);
+      }
+      p.pop();
+    }
+  }
+  
+  function drawSnow(){
+    if(step < 6) return;
+    for(let s of snow){
+      p.fill(255, 220); p.noStroke(); p.circle(s.x, s.y, s.s);
+      s.y += s.speed; if(s.y > p.height) s.y = -10;
+    }
+  }
+  
+  function drawConfetti(){
+    for(let i=confetti.length-1;i>=0;i--){
+      let c = confetti[i];
+      p.fill(c.col); p.noStroke(); p.circle(c.x, c.y, 7);
+      c.x += c.vx; c.y += c.vy; c.vy += 0.25; c.life--;
+      if(c.life <= 0) confetti.splice(i,1);
+    }
+  }
+  
+  p.mousePressed = () => {
+    if(step === 0) { step = 1; timer = 0; }
+    else if(step === 2) { clickSound.play(); step = 3; }
+    else if(step === 3) { targetCircle = p.width * 1.3; step = 4; }
+    else if(step === 4) { step = 5; }
+  }
+  
+  p.doubleClicked = () => {
+    if(step === 5) { step = 6; }
+    if(step === 9){
+      for(let i=0;i<gifts.length;i++){
+        let g = gifts[i];
+        if(!g.opened){
+          let d = p.dist(p.mouseX, p.mouseY, g.x, g.y);
+          if(d < g.size*0.6){
+            g.opened = true; g.targetScale = 1.4;
+            document.getElementById('wishText').innerHTML = giftMsgs[i];
+            document.getElementById('wishBox').classList.add('show');
+            for(let j=0;j<120;j++) confetti.push({x:g.x,y:g.y,vx:p.random(-6,6),vy:p.random(-10,-3),life:90,col:p.color(p.random(255),p.random(255),p.random(255))});
+            setTimeout(()=>{g.targetScale=1;}, 600);
+            if(gifts.every(g=>g.opened)) setTimeout(()=>{document.getElementById('hint').innerHTML = "Đã mở hết quà! Chúc mừng 22/12 ❤️";}, 1000);
+          }
+        }
+      }
+    }
+  }
+  
+  p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
+});
+</script>
+</body>
+  </html>
