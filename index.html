@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thiệp 22/12 Pro Final</title>
+<title>Thiệp 22/12 Pro Max</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; background: #000; overflow: hidden; font-family: 'Noto Sans', sans-serif; }
@@ -41,7 +41,7 @@ new p5((p) => {
   let circleSize = 200, targetCircle = 200;
   let bgColor = [0,0,0];
   let showCandles = false;
-  let snow = [], confetti = [];
+  let snow = [], confetti = [], fireworks = [];
   let treeHeight = 0, lightStep = 0, lightTimer = 0;
   let gifts = [];
   let giftMsgs = ["Chào 🌠","H🎁","J✨️","K❤️","O🌟"];
@@ -78,6 +78,7 @@ new p5((p) => {
     if(step === 9) drawGifts();
     drawSnow();
     drawConfetti();
+    drawFireworks();
     
     circleSize = p.lerp(circleSize, targetCircle, 0.05);
   };
@@ -118,7 +119,12 @@ new p5((p) => {
       drawCake1(p.width/2, p.height/2, p.width * 0.75); p.pop();
     }
     if(step === 5){
-      if(!showCandles) { bgm.play().catch(()=>{}); showCandles = true; }
+      if(!showCandles) { 
+        bgm.play().catch(()=>{}); 
+        showCandles = true;
+        // PHÁO GIẤY KHI THẮP NẾN
+        for(let i=0;i<80;i++) fireworks.push({x:p.width/2, y:p.height*0.45, vx:p.random(-8,8), vy:p.random(-12,-5), life:60, col:p.color(p.random(255),p.random(255),p.random(255))});
+      }
       document.getElementById('hint').innerHTML = "Nhấn 2 lần để chuyển";
       bgColor = [250, 248, 240];
       p.push(); p.translate(shakeOffset, shakeOffset);
@@ -126,27 +132,44 @@ new p5((p) => {
     }
   }
   
+  // VẼ BÁNH KEM TRÔNG THẬT HƠN
   function drawCake1(x, y, size){
     p.push(); p.translate(x, y); p.rectMode(p.CENTER);
-    p.fill(255, 253, 248); p.stroke(230); p.strokeWeight(3);
-    p.rect(0, size*0.12, size*0.75, size*0.42, 25);
-    p.fill(100, 180, 255); p.noStroke();
-    p.rect(0, size*0.12 - size*0.21, size*0.8, size*0.06, 25);
-    for(let i=-3;i<=3;i++){ p.ellipse(i*size*0.11, size*0.12 - size*0.24, 18, 28); }
-    p.fill(255); p.rect(0, -size*0.15, size*0.5, size*0.35, 18);
-    p.fill(100, 180, 255); p.rect(0, -size*0.15 - size*0.175, size*0.55, size*0.05, 18);
-    p.fill(120, 170, 255); p.rect(-size*0.09, -size*0.38, size*0.14, size*0.22, 12);
-    p.fill(255, 230, 150); p.rect(size*0.09, -size*0.38, size*0.14, size*0.22, 12);
-    p.textSize(size*0.16); p.textAlign(p.CENTER); p.textStyle(p.BOLD); p.noStroke();
-    p.fill(255); p.text("2", -size*0.09, -size*0.35); p.text("3", size*0.09, -size*0.35);
+    // Tầng 1
+    p.fill(255, 253, 248); p.stroke(235, 230, 220); p.strokeWeight(2);
+    p.rect(0, size*0.12, size*0.75, size*0.42, 30);
+    // Kem chảy
+    p.fill(120, 190, 255, 220); p.noStroke();
+    p.beginShape(); 
+    p.vertex(-size*0.375, size*0.12 - size*0.21);
+    for(let i=-3;i<=3;i++){ p.vertex(i*size*0.125, size*0.12 - size*0.25 - p.abs(i)*3); }
+    p.vertex(size*0.375, size*0.12 - size*0.21);
+    p.endShape(p.CLOSE);
+    // Tầng 2
+    p.fill(255, 253, 248); p.stroke(235, 230, 220); p.strokeWeight(2);
+    p.rect(0, -size*0.15, size*0.5, size*0.35, 22);
+    p.fill(120, 190, 255, 220); p.noStroke();
+    p.rect(0, -size*0.15 - size*0.175, size*0.55, size*0.05, 22);
+    // NẾN SỐ 23 CHỈ CÓ SỐ KHÔNG CÓ KHUNG
+    p.textSize(size*0.22); p.textAlign(p.CENTER); p.textStyle(p.BOLD); p.noStroke();
+    p.fill(50, 50, 50); p.text("2", -size*0.1, -size*0.38);
+    p.fill(200, 50, 50); p.text("3", size*0.1, -size*0.38);
     p.pop();
   }
   
   function drawCake2(x, y, size){
     drawCake1(x, y, size);
     if(showCandles){
-      p.fill(255,255,0, 220 + p.sin(timer*0.6)*35); p.ellipse(x-size*0.09, y-size*0.49, 22, 32);
-      p.fill(255,165,0, 220 + p.sin(timer*0.6)*35); p.ellipse(x+size*0.09, y-size*0.49, 22, 32);
+      // LỬA ĐẸP VÀ THẬT HƠN
+      for(let i=0;i<2;i++){
+        let cx = i==0 ? x-size*0.1 : x+size*0.1;
+        p.fill(255,255,0, 200 + p.sin(timer*0.8+i)*40); 
+        p.ellipse(cx, y-size*0.5, 18, 28);
+        p.fill(255,165,0, 180 + p.sin(timer*0.8+i)*40); 
+        p.ellipse(cx, y-size*0.48, 14, 22);
+        p.fill(255,100,0, 150); 
+        p.ellipse(cx, y-size*0.46, 10, 15);
+      }
     }
     p.push(); p.translate(shakeOffset, shakeOffset);
     p.textStyle(p.BOLD); p.stroke(255); p.strokeWeight(6);
@@ -173,19 +196,23 @@ new p5((p) => {
     if(treeHeight >= p.height * 0.72 - 1) { step = 8; }
   }
   
+  // VẼ CÂY THÔNG ĐẸP HƠN + ĐÈN TRÒN THẬT
   function drawTree(x, y, h){
-    p.fill(101, 67, 33); p.rect(x-28, y-h*0.08, 56, h*0.08);
+    p.fill(101, 67, 33); p.rect(x-30, y-h*0.08, 60, h*0.08, 5); // Thân
     for(let i=0;i<7;i++){
-      let layerH = h * 0.125; let layerY = y - h*0.08 - i*layerH; let r = 130 - i*12;
-      p.fill(28, 120, 28); p.noStroke();
+      let layerH = h * 0.125; let layerY = y - h*0.08 - i*layerH; let r = 140 - i*14;
+      p.fill(25, 100, 25); p.noStroke();
       p.triangle(x-r, layerY+layerH, x+r, layerY+layerH, x, layerY);
-      p.fill(40, 140, 40); p.triangle(x-r*0.8, layerY+layerH*0.7, x+r*0.8, layerY+layerH*0.7, x, layerY);
+      p.fill(35, 130, 35); 
+      p.triangle(x-r*0.85, layerY+layerH*0.65, x+r*0.85, layerY+layerH*0.65, x, layerY);
     }
-    p.fill(255,215,0); p.stroke(255,240,180); p.strokeWeight(2);
-    p.beginShape(); for(let i=0;i<10;i++){ let r=i%2?12:24; let a=i*p.PI/5 - p.PI/2; p.vertex(x+p.cos(a)*r, y-h-p.sin(a)*r); } p.endShape(p.CLOSE); p.noStroke();
+    // Sao
+    p.fill(255,215,0); p.stroke(255,240,180); p.strokeWeight(3);
+    p.beginShape(); for(let i=0;i<10;i++){ let r=i%2?14:28; let a=i*p.PI/5 - p.PI/2; p.vertex(x+p.cos(a)*r, y-h-p.sin(a)*r); } p.endShape(p.CLOSE); p.noStroke();
+    // Chữ
     let letters = "PHẠMĐÌNHLÊDUY";
     let letterCols = [[255,50,50],[255,150,0],[255,255,0],[0,230,0],[0,230,230],[50,100,255],[180,50,255],[255,100,200],[255,180,0],[0,200,100],[255,50,150],[255,215,0],[150,150,150]];
-    p.textSize(26); p.textStyle(p.BOLD); p.textAlign(p.CENTER);
+    p.textSize(28); p.textStyle(p.BOLD); p.textAlign(p.CENTER);
     for(let i=0;i<letters.length;i++){
       p.fill(letterCols[i]);
       let ly = y - h*0.88 + i* (h*0.105);
@@ -199,12 +226,16 @@ new p5((p) => {
     if(lightTimer > 40){ lightStep++; lightTimer=0; }
     for(let i=0;i<lightStep && i<lightColors.length;i++){
       let col = lightColors[i];
-      let angle = i * 0.8;
-      let lx = p.width/2 + p.cos(angle)* (90 + i*8);
-      let ly = p.height*0.92 - 80 - i*35;
-      p.fill(col[0], col[1], col[2], 180 + p.sin(timer*0.4+i)*75);
-      p.ellipse(lx, ly, 18, 18);
-      p.fill(255,255,255,100); p.ellipse(lx, ly, 25, 25);
+      let angle = i * 0.75;
+      let lx = p.width/2 + p.cos(angle)* (100 + i*9);
+      let ly = p.height*0.92 - 85 - i*36;
+      // ĐÈN TRÒN ĐẸP HƠN
+      p.drawingContext.shadowBlur = 25;
+      p.drawingContext.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},0.8)`;
+      p.fill(col[0], col[1], col[2], 200 + p.sin(timer*0.5+i)*55);
+      p.ellipse(lx, ly, 22, 22);
+      p.fill(255,255,255,150); p.ellipse(lx, ly, 10, 10); // lõi sáng
+      p.drawingContext.shadowBlur = 0;
     }
     if(lightStep >= lightColors.length) { step = 9; document.getElementById('hint').innerHTML = "Hãy chọn 1 hộp quà tùy ý"; }
   }
@@ -216,11 +247,11 @@ new p5((p) => {
       p.push(); p.translate(g.x + shakeOffset, g.y + shakeOffset); p.scale(g.scale);
       if(!g.opened){
         p.fill(g.col[0], g.col[1], g.col[2]); p.stroke(0); p.strokeWeight(2.5);
-        p.rect(-g.size/2, -g.size/2, g.size, g.size, 10);
-        p.fill(255,255,255,120); p.rect(-g.size/2, -g.size/2, g.size, 12, 10);
-        p.rect(-6, -g.size/2, 12, g.size, 5);
+        p.rect(-g.size/2, -g.size/2, g.size, g.size, 12);
+        p.fill(255,255,255,140); p.rect(-g.size/2, -g.size/2, g.size, 14, 12);
+        p.rect(-7, -g.size/2, 14, g.size, 6);
       } else {
-        p.fill(g.col[0]*0.4, g.col[1]*0.4, g.col[2]*0.4); p.rect(-g.size/2, 0, g.size, g.size/2, 10);
+        p.fill(g.col[0]*0.4, g.col[1]*0.4, g.col[2]*0.4); p.rect(-g.size/2, 0, g.size, g.size/2, 12);
       }
       p.pop();
     }
@@ -229,7 +260,7 @@ new p5((p) => {
   function drawSnow(){
     if(step < 6) return;
     for(let s of snow){
-      p.fill(255, 220); p.noStroke(); p.circle(s.x, s.y, s.s);
+      p.fill(255, 230); p.noStroke(); p.circle(s.x, s.y, s.s);
       s.y += s.speed; if(s.y > p.height) s.y = -10;
     }
   }
@@ -240,6 +271,15 @@ new p5((p) => {
       p.fill(c.col); p.noStroke(); p.circle(c.x, c.y, 7);
       c.x += c.vx; c.y += c.vy; c.vy += 0.25; c.life--;
       if(c.life <= 0) confetti.splice(i,1);
+    }
+  }
+  
+  function drawFireworks(){
+    for(let i=fireworks.length-1;i>=0;i--){
+      let f = fireworks[i];
+      p.fill(f.col); p.noStroke(); p.circle(f.x, f.y, 5);
+      f.x += f.vx; f.y += f.vy; f.vy += 0.15; f.life--;
+      if(f.life <= 0) fireworks.splice(i,1);
     }
   }
   
