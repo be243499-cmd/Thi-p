@@ -3,178 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thiệp 22/12</title>
+<title>Thiệp 22/12 Có Nhạc</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
-<script type="importmap">
-{ "imports": { "p5": "https://cdn.jsdelivr.net/npm/p5@1.9.0/+esm" } }
-</script>
 <style>
   body { margin: 0; background: #020210; overflow: hidden; font-family: 'Noto Sans', sans-serif; }
-  #hint { position: absolute; bottom: 6%; width: 100%; text-align: center; color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 0 10px #000; z-index: 10; }
-  #wish { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #FFD700; font-size: 28px; text-align: center; display: none; font-weight: 900; text-shadow: 0 0 20px #ff0; background: rgba(0, 0, 0, 0.92); padding: 35px 40px; border-radius: 25px; border: 3px solid gold; z-index: 20; max-width: 85%; font-family: 'Noto Sans', sans-serif; }
+  canvas { display: block; }
+  #hint { position: absolute; bottom: 8%; width: 100%; text-align: center; color: #fff; font-size: 18px; font-weight: 700; text-shadow: 0 0 10px #000; z-index: 10; }
 </style>
 </head>
 <body>
-<div id="hint">Dùng 2 ngón tay để xoay và thu phóng màn hình</div>
-<div id="wish"></div>
+<div id="hint">Chạm vào màn hình để phát nhạc 🎵</div>
+
+<!-- THÊM NHẠC VÀO ĐÂY. Bạn thay link mp3 của bạn vào -->
+<audio id="bgm" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script type="importmap">
+{ "imports": { "p5": "https://cdn.jsdelivr.net/npm/p5@1.9.0/+esm" } }
+</script>
 <script type="module">
 import p5 from 'p5';
 new p5((p) => {
-  let snow = [], gifts = [], confetti = [], stars = [];
+  let snow = [], confetti = [];
   let timer = 0, scene = 0;
-  let selectedGift = null;
-  let cakeAlpha = 0, treeAlpha = 0, textAlpha = 0;
-  let showText = false;
-  let hintTimer = 0;
+  let musicStarted = false;
+  let bgm;
   
-  let giftData = [
-    { col:[255,215,0], ribbon:[255,0,0], msg: "chào🎁" },
-    { col:[255,192,203], ribbon:[255,0,0], msg: "7🌟" },
-    { col:[0,191,255], ribbon:[255,215,0], msg: "9✨️" },
-    { col:[255,0,0], ribbon:[255,215,0], msg: "54❤️" },
-    { col:[138,43,226], ribbon:[255,215,0], msg: "67🌠" }
-  ];
-
   p.setup = () => {
-    p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
-    p.textFont('Noto Sans'); // Dùng font từ link <link> ở trên
-    for (let i = 0; i < 250; i++) snow.push({ x: p.random(-1200, 1200), y: p.random(-1200, 1200), z: p.random(-1200, 1200), s: p.random(1.5, 4) });
-    for (let i = 0; i < 120; i++) stars.push({ x: p.random(-1200, 1200), y: p.random(-1200, 1200), z: p.random(-1200, 1200), a: p.random(150, 255) });
-    let positions = [-230, -115, 0, 115, 230];
-    for (let i = 0; i < 5; i++) {
-      gifts.push({ x: positions[i], y: 170, z: 0, size: 65, data: giftData[i], opened: false, flying: false, flyTimer: 0, scale: 1 });
-    }
+    p.createCanvas(p.windowWidth, p.windowHeight);
+    p.textFont('Noto Sans');
+    bgm = document.getElementById('bgm'); // Lấy thẻ audio
+    bgm.volume = 0.5; // Âm lượng 50%
+    for (let i = 0; i < 150; i++) snow.push({ x: p.random(p.width), y: p.random(-200, p.height), s: p.random(2, 5), speed: p.random(1, 3) });
   };
 
   p.draw = () => {
-    p.background(2, 2, 16); p.orbitControl(); timer++; hintTimer++;
+    p.background(2, 2, 16); timer++;
     
-    for (let st of stars) { p.push(); p.translate(st.x, st.y, st.z); p.fill(255, 255, 255, st.a + p.sin(timer*0.1+st.x)*50); p.noStroke(); p.sphere(1.5); p.pop(); }
-    for (let s of snow) { p.push(); p.translate(s.x, s.y, s.z); p.fill(255, 255, 255, 200); p.noStroke(); p.sphere(s.s); s.y += 3; if (s.y > 700) s.y = -700; p.pop(); }
+    // Tuyết rơi 2D
+    for (let s of snow) {
+      p.fill(255, 200); p.noStroke(); p.circle(s.x, s.y, s.s);
+      s.y += s.speed; if (s.y > p.height) s.y = -10;
+    }
 
-    if (scene === 0) {
-      cakeAlpha = p.min(cakeAlpha + 4, 255);
-      drawCake(cakeAlpha);
-      if(showText){ textAlpha = p.min(textAlpha + 5, 255); drawCakeText(textAlpha); drawConfettiCake(textAlpha); }
-      if(hintTimer < 3600) document.getElementById('hint').innerHTML = "Dùng 2 ngón tay để xoay và thu phóng màn hình";
-      else if(!showText) document.getElementById('hint').innerHTML = "Chạm 1 lần để hiện chữ | Bấm 2 lần để xem tiếp";
-      else document.getElementById('hint').innerHTML = "Bấm 2 lần vào màn hình để xem tiếp";
-    } 
-    
-    else {
-      treeAlpha = p.min(treeAlpha + 4, 255);
-      drawTree(treeAlpha); 
-      drawGifts(treeAlpha); 
-      drawConfetti();
-      if (treeAlpha > 200 && !selectedGift) {
-        p.push(); p.translate(0, -350, 0); p.textSize(26); p.textAlign(p.CENTER); p.textStyle(p.BOLD);
-        let rainbow = [[255, 0, 0], [255, 127, 0], [255, 255, 0], [0, 255, 0], [0, 150, 255], [130, 80, 255], [238, 130, 238]];
-        let txt = "HÃY CHỌN MỘT HỘP QUÀ TÙY Ý";
-        for (let i = 0; i < txt.length; i++) { p.fill(rainbow[i % 7]); p.text(txt[i], (i - txt.length / 2) * 16, 0); }
-        p.pop();
-      }
+    if (scene === 0) { // BÁNH KEM 2D
+      drawCake2D();
+      drawText2D();
+    } else { // CÂY THÔNG 2D
+      drawTree2D();
+      drawGifts2D();
     }
   };
-
-  function drawCake(alpha){
-    p.push(); 
-    // BÁNH 2 TẦNG BO TRÒN GIỐNG HÌNH
-    p.fill(255, 255, 255, alpha); p.noStroke();
-    p.box(240, 80, 240, 20); // Tầng 1 bo 20px
-    p.translate(0, 12, 0); p.fill(30, 144, 255, alpha); p.box(250, 10, 250, 20); // Viền xanh giữa tầng 1
-    p.translate(0, -12, 0);
-    
-    p.translate(0, -65, 0); // Tầng 2 dính liền
-    p.fill(255, 255, 255, alpha); p.box(160, 60, 160, 15);
-    p.translate(0, 8, 0); p.fill(30, 144, 255, alpha); p.box(170, 8, 170, 15); // Viền xanh giữa tầng 2
-    p.translate(0, -8, 0);
-    
-    p.translate(0, -38, 0); // Nến dính liền
-    p.fill(255,165,0, alpha); p.cylinder(7, 28);
-    p.translate(0, -14, 0); p.fill(255,255,0, alpha); p.sphere(12);
+  
+  function drawCake2D(){
+    p.push(); p.translate(p.width/2, p.height/2 + 50);
+    // Tầng 1
+    p.fill(255); p.noStroke(); p.rect(-120, 0, 240, 80, 20);
+    p.fill(30, 144, 255); p.rect(-125, 35, 250, 10, 20); // viền xanh
+    // Tầng 2
+    p.fill(255); p.rect(-80, -60, 160, 60, 15);
+    p.fill(30, 144, 255); p.rect(-85, -35, 170, 8, 15); // viền xanh
+    // Nến
+    p.fill(255,165,0); p.rect(-4, -88, 8, 28);
+    p.fill(255,255,0); p.ellipse(0, -95, 24, 24);
     p.pop();
   }
-
-  function drawCakeText(alpha){
-    p.textAlign(p.CENTER, p.CENTER); p.textStyle(p.BOLD); p.stroke(255, alpha); p.strokeWeight(5);
-    p.fill(255, 0, 0, alpha); p.textSize(44);
-    p.push(); p.translate(0, -250, 0); p.text("HAPPY BIRTHDAY", 0, 0); p.pop();
-    p.textSize(120);
-    p.push(); p.translate(-235, 0, 0); p.text("22", 0, 0); p.pop();
-    p.push(); p.translate(235, 0, 0); p.text("12", 0, 0); p.pop();
+  
+  function drawText2D(){
+    p.textAlign(p.CENTER, p.CENTER); p.textStyle(p.BOLD);
+    p.stroke(255); p.strokeWeight(4);
+    p.fill(255, 0, 0); p.textSize(40);
+    p.text("HAPPY BIRTHDAY", p.width/2, p.height/2 - 250);
+    p.textSize(100);
+    p.text("22", p.width/2 - 120, p.height/2);
+    p.text("12", p.width/2 + 120, p.height/2);
     p.noStroke();
   }
   
-  function drawConfettiCake(alpha){
-    if(p.frameCount % 8 === 0 && alpha > 200){
-      for(let i=0;i<4;i++) confetti.push({x:p.random(-160,160), y:-250, z:p.random(-60,60), vx:p.random(-1.5,1.5), vy:p.random(1,3), vz:0, life:70, col:p.color(p.random(255),p.random(255),p.random(255))})
-    }
-  }
-
-  function drawTree(alpha){
-    p.push(); p.translate(0, 80, 0); p.fill(101, 67, 33, alpha); p.cylinder(22, 100);
-    p.translate(0, -80, 0);
-    for (let i = 0; i < 7; i++) {
-      let r = 120 - i * 15; let h = 55; let y = -i * 38;
-      p.push(); p.translate(0, y, 0); p.fill(0, 120 + i * 8, 0, alpha); p.noStroke();
-      p.cone(r, h, 24); // Cây thông bình thường mũi nhọn lên
-      let numLights = 12 - i;
-      for (let j = 0; j < numLights; j++) {
-        let a = j * p.TWO_PI / numLights;
-        p.push(); p.translate(p.cos(a) * (r - 4), -h/2 + 4, p.sin(a) * (r - 4));
-        let bright = 200 + p.sin(timer * 0.4 + j) * 55;
-        p.fill(255, bright, 0, alpha); p.sphere(4.5); p.pop();
-      }
-      p.pop();
-    }
-    p.push(); p.translate(0, -280, 0); p.fill(255, 215, 0, alpha);
-    p.beginShape(); for(let i=0;i<10;i++){ let r = i%2==0?22:10; let a = i*p.PI/5 - p.PI/2; p.vertex(p.cos(a)*r, p.sin(a)*r); } p.endShape(p.CLOSE); p.pop();
-    p.pop();
-  }
+  function drawTree2D(){ /* Vẽ cây thông 2D ở đây */ }
+  function drawGifts2D(){ /* Vẽ quà 2D ở đây */ }
   
-  function drawGifts(alpha){
-    for (let g of gifts) {
-      p.push();
-      if (g.flying) {
-        g.flyTimer++; g.scale = p.lerp(g.scale, 1.3, 0.15); g.x = p.lerp(g.x, 0, 0.15); g.y = p.lerp(g.y, -50, 0.15);
-        if (g.flyTimer > 20 && !g.opened) {
-          g.opened = true;
-          document.getElementById('wish').innerHTML = g.data.msg;
-          document.getElementById('wish').style.display = 'block';
-          for (let i = 0; i < 250; i++) { confetti.push({ x: 0, y: -50, z: 0, vx: p.random(-12, 12), vy: p.random(-8, 0), vz: p.random(-12, 12), life: 100, col: p.color(p.random(255), p.random(255), p.random(255)) }); }
-        }
-      }
-      p.translate(g.x, g.y, g.z); p.scale(g.scale);
-      if (!g.opened) {
-        p.fill(g.data.col[0], g.data.col[1], g.data.col[2], alpha); p.stroke(0); p.strokeWeight(1.5); p.box(g.size);
-        p.push(); p.translate(0, -g.size / 2 - 5, 0); p.fill(g.data.ribbon[0], g.data.ribbon[1], g.data.ribbon[2], alpha); p.box(g.size + 10, 10, g.size + 10); p.pop();
-      } else {
-        p.fill(g.data.col[0] * 0.5, g.data.col[1] * 0.5, g.data.col[2] * 0.5, alpha); p.box(g.size, g.size / 2, g.size);
-        p.push(); p.translate(0, -g.size, 0); p.rotateX(-p.PI / 2); p.fill(g.data.col[0], g.data.col[1], g.data.col[2], alpha); p.box(g.size + 8, g.size + 8, 8); p.pop();
-      }
-      p.pop();
+  p.mousePressed = () => {
+    // CHẠM 1 CÁI LÀ PHÁT NHẠC
+    if(!musicStarted){
+      bgm.play();
+      musicStarted = true;
+      document.getElementById('hint').innerHTML = "Đang phát nhạc... Bấm 2 lần để xem tiếp";
     }
   }
   
-  function drawConfetti() {
-    for (let i = confetti.length - 1; i >= 0; i--) {
-      let c = confetti[i]; 
-      if(c.life <= 0) {confetti.splice(i,1); continue;}
-      p.push(); p.translate(c.x, c.y, c.z); p.fill(c.col); p.noStroke(); p.sphere(4);
-      c.x += c.vx; c.y += c.vy; c.z += c.vz; c.vy += 0.3; c.life--;
-      p.pop();
-    }
-  }
-  
-  p.mousePressed = () => { if(scene === 0 && !showText) showText = true;
-    if (scene === 1 && !selectedGift) {
-      for (let g of gifts) {
-        let d = p.dist(p.mouseX - p.width / 2, p.mouseY - p.height / 2, g.x, g.y);
-        if (d < g.size * 0.85) { selectedGift = g; g.flying = true; break; }
-      }
-    }
-  };
-  p.doubleClicked = () => { if(scene === 0){ scene = 1; } }
+  p.doubleClicked = () => { if(scene === 0) scene = 1; }
   p.windowResized = () => { p.resizeCanvas(p.windowWidth, p.windowHeight); };
 });
 </script>
