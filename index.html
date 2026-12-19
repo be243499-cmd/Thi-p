@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Thiệp 22/12 Pro Max</title>
+<title>Thiệp 22/12 Chuẩn Ảnh</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; background: #000; overflow: hidden; font-family: 'Noto Sans', sans-serif; }
@@ -19,11 +19,12 @@
 <div id="hint">Hãy nhấn vào màn hình</div>
 <div id="wishBox"><span id="closeWish">×</span><div id="wishText"></div></div>
 
+<!-- NHẠC CHILL CHẠY XUYÊN SUỐT -->
+<audio id="chill" loop autoplay>
+  <source src="https://cdn.pixabay.com/download/audio/2024/09/10/audio_8e0c2b8e8e.mp3" type="audio/mpeg">
+</audio>
 <audio id="bgm" loop>
   <source src="https://cdn.pixabay.com/download/audio/2023/01/03/audio_7b12e1e9e1.mp3" type="audio/mpeg">
-</audio>
-<audio id="noel" loop>
-  <source src="https://cdn.pixabay.com/download/audio/2022/12/22/audio_2e0a9c4c4c.mp3" type="audio/mpeg">
 </audio>
 <audio id="clickSound">
   <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_0d3e7b3b3b.mp3" type="audio/mpeg">
@@ -37,7 +38,7 @@ import p5 from 'p5';
 new p5((p) => {
   let step = 0;
   let timer = 0, shakeOffset = 0;
-  let bgm, noel, clickSound;
+  let chill, bgm, clickSound;
   let circleSize = 200, targetCircle = 200;
   let bgColor = [0,0,0];
   let showCandles = false;
@@ -45,14 +46,16 @@ new p5((p) => {
   let treeHeight = 0, lightStep = 0, lightTimer = 0;
   let gifts = [];
   let giftMsgs = ["Chào 🌠","H🎁","J✨️","K❤️","O🌟"];
-  let lightColors = [[255,0,0],[255,165,0],[255,255,0],[0,255,0],[0,255,255],[0,0,255],[138,43,226],[255,192,203],[255,255,255],[255,215,0],[50,205,50],[186,85,211]];
+  let treeLights = []; // đèn dính vào cây
   
   p.setup = () => {
     p.createCanvas(p.windowWidth, p.windowHeight);
     p.textFont('Noto Sans');
+    chill = document.getElementById('chill'); chill.volume = 0.25;
     bgm = document.getElementById('bgm'); bgm.volume = 0.35;
-    noel = document.getElementById('noel'); noel.volume = 0.45;
     clickSound = document.getElementById('clickSound'); clickSound.volume = 0.8;
+    chill.play().catch(()=>{});
+    
     for(let i=0;i<250;i++) snow.push({x:p.random(p.width), y:p.random(-200,p.height), s:p.random(2,5), speed:p.random(1,2.5)});
     
     let giftCols = [[255,105,180],[255,0,0],[255,215,0],[30,144,255],[138,43,226]];
@@ -78,7 +81,7 @@ new p5((p) => {
     if(step === 9) drawGifts();
     drawSnow();
     drawConfetti();
-    drawFireworks();
+    if(step < 6) drawFireworks(); // pháo chạy liên tục đến khi double click
     
     circleSize = p.lerp(circleSize, targetCircle, 0.05);
   };
@@ -122,9 +125,10 @@ new p5((p) => {
       if(!showCandles) { 
         bgm.play().catch(()=>{}); 
         showCandles = true;
-        // PHÁO GIẤY KHI THẮP NẾN
-        for(let i=0;i<80;i++) fireworks.push({x:p.width/2, y:p.height*0.45, vx:p.random(-8,8), vy:p.random(-12,-5), life:60, col:p.color(p.random(255),p.random(255),p.random(255))});
       }
+      // PHÁO GIẤY LIÊN TỤC
+      if(p.frameCount % 3 === 0) fireworks.push({x:p.width/2, y:p.height*0.45, vx:p.random(-6,6), vy:p.random(-10,-4), life:70, col:p.color(p.random(255),p.random(255),p.random(255))});
+      
       document.getElementById('hint').innerHTML = "Nhấn 2 lần để chuyển";
       bgColor = [250, 248, 240];
       p.push(); p.translate(shakeOffset, shakeOffset);
@@ -132,116 +136,101 @@ new p5((p) => {
     }
   }
   
-  // VẼ BÁNH KEM TRÔNG THẬT HƠN
+  // BÁNH GIỐNG Y ẢNH: 2 tầng trắng, viền xanh, nến 2 xanh biển 3 vàng
   function drawCake1(x, y, size){
     p.push(); p.translate(x, y); p.rectMode(p.CENTER);
-    // Tầng 1
-    p.fill(255, 253, 248); p.stroke(235, 230, 220); p.strokeWeight(2);
-    p.rect(0, size*0.12, size*0.75, size*0.42, 30);
-    // Kem chảy
-    p.fill(120, 190, 255, 220); p.noStroke();
-    p.beginShape(); 
-    p.vertex(-size*0.375, size*0.12 - size*0.21);
-    for(let i=-3;i<=3;i++){ p.vertex(i*size*0.125, size*0.12 - size*0.25 - p.abs(i)*3); }
-    p.vertex(size*0.375, size*0.12 - size*0.21);
-    p.endShape(p.CLOSE);
-    // Tầng 2
-    p.fill(255, 253, 248); p.stroke(235, 230, 220); p.strokeWeight(2);
-    p.rect(0, -size*0.15, size*0.5, size*0.35, 22);
-    p.fill(120, 190, 255, 220); p.noStroke();
-    p.rect(0, -size*0.15 - size*0.175, size*0.55, size*0.05, 22);
-    // NẾN SỐ 23 CHỈ CÓ SỐ KHÔNG CÓ KHUNG
-    p.textSize(size*0.22); p.textAlign(p.CENTER); p.textStyle(p.BOLD); p.noStroke();
-    p.fill(50, 50, 50); p.text("2", -size*0.1, -size*0.38);
-    p.fill(200, 50, 50); p.text("3", size*0.1, -size*0.38);
+    // Tầng dưới
+    p.fill(255, 253, 248); p.stroke(240, 235, 225); p.strokeWeight(2);
+    p.rect(0, size*0.15, size*0.8, size*0.45, 25);
+    // Viền xanh tầng dưới GIỐNG ẢNH
+    p.fill(135, 206, 250); p.noStroke(); p.rect(0, size*0.15 + size*0.225, size*0.82, size*0.04, 25);
+    // Tầng trên
+    p.fill(255, 253, 248); p.stroke(240, 235, 225); p.strokeWeight(2);
+    p.rect(0, -size*0.15, size*0.5, size*0.35, 18);
+    // Viền xanh tầng trên GIỐNG ẢNH
+    p.fill(135, 206, 250); p.noStroke(); p.rect(0, -size*0.15 + size*0.175, size*0.52, size*0.035, 18);
+    
+    // NẾN SỐ 23: 2 XANH BIỂN, 3 VÀNG NHẠT - VỊ TRÍ GIỐNG ẢNH
+    p.textSize(size*0.25); p.textAlign(p.CENTER); p.textStyle(p.BOLD); p.noStroke();
+    p.fill(0, 100, 200); p.text("2", -size*0.08, -size*0.42);
+    p.fill(255, 230, 120); p.text("3", size*0.08, -size*0.42);
     p.pop();
   }
   
   function drawCake2(x, y, size){
     drawCake1(x, y, size);
     if(showCandles){
-      // LỬA ĐẸP VÀ THẬT HƠN
-      for(let i=0;i<2;i++){
-        let cx = i==0 ? x-size*0.1 : x+size*0.1;
-        p.fill(255,255,0, 200 + p.sin(timer*0.8+i)*40); 
-        p.ellipse(cx, y-size*0.5, 18, 28);
-        p.fill(255,165,0, 180 + p.sin(timer*0.8+i)*40); 
-        p.ellipse(cx, y-size*0.48, 14, 22);
-        p.fill(255,100,0, 150); 
-        p.ellipse(cx, y-size*0.46, 10, 15);
-      }
+      // LỬA TRÊN NẾN GIỐNG ẢNH
+      let cx1 = x - size*0.08, cx2 = x + size*0.08;
+      p.fill(255,255,0, 200 + p.sin(timer*0.8)*40); p.ellipse(cx1, y-size*0.52, 16, 26);
+      p.fill(255,165,0, 180); p.ellipse(cx1, y-size*0.50, 12, 18);
+      p.fill(255,255,0, 200 + p.sin(timer*0.8+1)*40); p.ellipse(cx2, y-size*0.52, 16, 26);
+      p.fill(255,165,0, 180); p.ellipse(cx2, y-size*0.50, 12, 18);
     }
+    // CHỮ GIỐNG ẢNH: HAPPY BIRTHDAY xanh, 22 xanh, 12 vàng
     p.push(); p.translate(shakeOffset, shakeOffset);
-    p.textStyle(p.BOLD); p.stroke(255); p.strokeWeight(6);
-    p.fill(100, 160, 255); p.textSize(size*0.11); p.textAlign(p.CENTER);
-    p.text("HAPPY BIRTHDAY", x, y - size*0.65);
-    p.fill(100, 160, 255); p.textSize(size*0.2);
-    p.text("22", x - size*0.3, y + size*0.15);
-    p.fill(255, 220, 150); p.text("12", x + size*0.3, y + size*0.15);
+    p.textStyle(p.BOLD); p.stroke(255); p.strokeWeight(4);
+    p.fill(100, 180, 255); p.textSize(size*0.1); p.textAlign(p.CENTER);
+    p.text("HAPPY BIRTHDAY", x, y - size*0.68);
+    p.fill(100, 180, 255); p.textSize(size*0.18);
+    p.text("22", x - size*0.35, y + size*0.12);
+    p.fill(255, 220, 150); p.text("12", x + size*0.35, y + size*0.12);
     p.noStroke(); p.pop();
   }
   
   function runTransition(){
-    bgm.pause(); noel.play().catch(()=>{});
+    bgm.pause();
     document.getElementById('hint').innerHTML = "Cây thông đang xuất hiện...";
     step = 7;
+    // Tạo đèn cho cây
+    treeLights = [];
+    for(let i=0;i<40;i++) treeLights.push({layer:p.floor(p.random(7)), offset:p.random(-0.8,0.8), col:p.color(p.random(255),p.random(255),p.random(255))});
   }
   
+  // CÂY THÔNG GIỐNG Y ẢNH: 5 tầng, sao vàng, nền xanh nhạt
   function drawTreeGrowing(){
-    bgColor = [240, 248, 255];
-    treeHeight = p.min(treeHeight + 4, p.height * 0.72);
+    bgColor = [235, 248, 255];
+    treeHeight = p.min(treeHeight + 5, p.height * 0.75);
     p.push(); p.translate(shakeOffset, shakeOffset);
-    drawTree(p.width/2, p.height*0.92, treeHeight);
+    drawTree(p.width/2, p.height*0.9, treeHeight);
     p.pop();
-    if(treeHeight >= p.height * 0.72 - 1) { step = 8; }
+    if(treeHeight >= p.height * 0.75 - 1) { step = 8; }
   }
   
-  // VẼ CÂY THÔNG ĐẸP HƠN + ĐÈN TRÒN THẬT
   function drawTree(x, y, h){
-    p.fill(101, 67, 33); p.rect(x-30, y-h*0.08, 60, h*0.08, 5); // Thân
-    for(let i=0;i<7;i++){
-      let layerH = h * 0.125; let layerY = y - h*0.08 - i*layerH; let r = 140 - i*14;
-      p.fill(25, 100, 25); p.noStroke();
+    // Gốc nâu
+    p.fill(139, 69, 19); p.rect(x-40, y-h*0.05, 80, h*0.08, 10);
+    // 5 tầng lá GIỐNG ẢNH
+    for(let i=0;i<5;i++){
+      let layerH = h * 0.18; let layerY = y - h*0.05 - i*layerH; let r = 160 - i*22;
+      p.fill(0, 100, 0); p.noStroke();
       p.triangle(x-r, layerY+layerH, x+r, layerY+layerH, x, layerY);
-      p.fill(35, 130, 35); 
-      p.triangle(x-r*0.85, layerY+layerH*0.65, x+r*0.85, layerY+layerH*0.65, x, layerY);
+      // ĐÈN DÍNH VÀO CÂY THEO TẦNG
+      for(let light of treeLights){
+        if(light.layer === i){
+          let lx = x + light.offset * r;
+          let ly = layerY + layerH*0.5;
+          p.drawingContext.shadowBlur = 15;
+          p.drawingContext.shadowColor = light.col;
+          p.fill(light.col); p.ellipse(lx, ly, 12, 12);
+          p.drawingContext.shadowBlur = 0;
+        }
+      }
     }
-    // Sao
-    p.fill(255,215,0); p.stroke(255,240,180); p.strokeWeight(3);
-    p.beginShape(); for(let i=0;i<10;i++){ let r=i%2?14:28; let a=i*p.PI/5 - p.PI/2; p.vertex(x+p.cos(a)*r, y-h-p.sin(a)*r); } p.endShape(p.CLOSE); p.noStroke();
-    // Chữ
-    let letters = "PHẠMĐÌNHLÊDUY";
-    let letterCols = [[255,50,50],[255,150,0],[255,255,0],[0,230,0],[0,230,230],[50,100,255],[180,50,255],[255,100,200],[255,180,0],[0,200,100],[255,50,150],[255,215,0],[150,150,150]];
-    p.textSize(28); p.textStyle(p.BOLD); p.textAlign(p.CENTER);
-    for(let i=0;i<letters.length;i++){
-      p.fill(letterCols[i]);
-      let ly = y - h*0.88 + i* (h*0.105);
-      p.text(letters[i], x + p.sin(i*0.8)*35, ly);
-    }
+    // Sao vàng
+    p.fill(255,215,0); p.stroke(255,240,100); p.strokeWeight(2);
+    p.beginShape(); for(let i=0;i<10;i++){ let r=i%2?12:24; let a=i*p.PI/5 - p.PI/2; p.vertex(x+p.cos(a)*r, y-h-p.sin(a)*r); } p.endShape(p.CLOSE); p.noStroke();
   }
   
   function drawLights(){
-    drawTree(p.width/2, p.height*0.92, p.height*0.72);
+    drawTree(p.width/2, p.height*0.9, p.height*0.75);
     lightTimer++;
-    if(lightTimer > 40){ lightStep++; lightTimer=0; }
-    for(let i=0;i<lightStep && i<lightColors.length;i++){
-      let col = lightColors[i];
-      let angle = i * 0.75;
-      let lx = p.width/2 + p.cos(angle)* (100 + i*9);
-      let ly = p.height*0.92 - 85 - i*36;
-      // ĐÈN TRÒN ĐẸP HƠN
-      p.drawingContext.shadowBlur = 25;
-      p.drawingContext.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},0.8)`;
-      p.fill(col[0], col[1], col[2], 200 + p.sin(timer*0.5+i)*55);
-      p.ellipse(lx, ly, 22, 22);
-      p.fill(255,255,255,150); p.ellipse(lx, ly, 10, 10); // lõi sáng
-      p.drawingContext.shadowBlur = 0;
-    }
-    if(lightStep >= lightColors.length) { step = 9; document.getElementById('hint').innerHTML = "Hãy chọn 1 hộp quà tùy ý"; }
+    if(lightTimer > 35){ lightStep++; lightTimer=0; }
+    if(lightStep >= 40) { step = 9; document.getElementById('hint').innerHTML = "Hãy chọn 1 hộp quà tùy ý"; }
   }
   
   function drawGifts(){
-    drawTree(p.width/2, p.height*0.92, p.height*0.72);
+    drawTree(p.width/2, p.height*0.9, p.height*0.75);
     for(let g of gifts){
       g.scale = p.lerp(g.scale, g.targetScale, 0.15);
       p.push(); p.translate(g.x + shakeOffset, g.y + shakeOffset); p.scale(g.scale);
@@ -291,7 +280,7 @@ new p5((p) => {
   }
   
   p.doubleClicked = () => {
-    if(step === 5) { step = 6; }
+    if(step === 5) { step = 6; fireworks = []; } // DỪNG PHÁO
     if(step === 9){
       for(let i=0;i<gifts.length;i++){
         let g = gifts[i];
@@ -314,4 +303,4 @@ new p5((p) => {
 });
 </script>
 </body>
-  </html>
+</html>
